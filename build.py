@@ -2,6 +2,7 @@
 """Check data/modules.json, then write index.html and sequencers.csv from it."""
 import csv
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -66,6 +67,18 @@ def check(data):
         assert all(c in m for c in COLUMNS), f"{key}: missing field"
 
 
+def check_docs(data):
+    """data.html must explain every field and every fixed value in the data."""
+    page = (ROOT / "data.html").read_text(encoding="utf-8")
+    words = set(re.findall(r"<code>([^<]+)</code>", page))
+    used = set(data)
+    for entry in [*data["plugins"].values(), *data["modules"]]:
+        used |= {k for k in entry if not k.endswith("_note")}
+    for values in [GROUPS, *CHOICES.values(), *LISTS.values()]:
+        used |= values
+    assert used <= words, f"data.html doesn't explain: {sorted(used - words)}"
+
+
 def cell(value):
     if value is None:
         return ""
@@ -79,6 +92,7 @@ def cell(value):
 def main():
     data = json.loads((ROOT / "data/modules.json").read_text(encoding="utf-8"))
     check(data)
+    check_docs(data)
     for m in data["modules"]:
         m["picture"] = picture_size(ROOT / "screenshots" / m["plugin"] / f"{m['slug']}.webp")
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")

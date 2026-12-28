@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Using the data – Sequencer Encyclopedia</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#161512,#f1efe8);--soft:light-dark(#5b584f,#b3afa3);--line:light-dark(#d9d6cc,#3a3933);--field:light-dark(#f4f2ea,#22211e);--top:light-dark(#b7c5d3,#9db0c2);--link:light-dark(#0b4fb3,#8bb8ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Avenir Next","Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;overflow-x:clip}
+a{color:var(--link)}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+header,main{padding-inline:max(4vw,16px)}
+header{background:var(--top);color:#161512;padding-block:28px 24px}header a{color:inherit}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;max-width:68ch}header p+p{margin-top:8px}
+main{padding-block:10px 48px;max-width:1100px}
+h2{font-size:24px;line-height:1.2;margin:36px 0 8px}
+p,main>ul{max-width:72ch}
+code,pre{font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:14px}
+code{background:var(--field);border-radius:3px;padding:1px 5px;overflow-wrap:anywhere}
+pre{background:var(--field);border-radius:4px;padding:14px 16px;overflow-x:auto;line-height:1.5}pre code{padding:0;background:none;overflow-wrap:normal}
+dl{margin:12px 0 0;border-top:1px solid var(--line)}
+dl>div{display:grid;grid-template-columns:190px 150px minmax(0,1fr);gap:4px 18px;padding:10px 0;border-bottom:1px solid var(--line)}
+dt code{font-weight:700}dd{margin:0}.t{color:var(--soft);font-size:15px}dd ul{margin:4px 0 0;padding-left:20px}
+@media(max-width:700px){dl>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Using the data</h1>
+<p>Everything in the <a href="./">Sequencer Encyclopedia</a> comes from one JSON file, <a href="data/modules.json">modules.json</a>. You are welcome to use it in your own projects.</p>
+</header>
+<main>
+<h2>Getting it</h2>
+<pre><code>https://cosinekitty.github.io/sequencer_encyclopedia/data/modules.json</code></pre>
+<p>A web page on any site can load it directly:</p>
+<pre><code>const url = 'https://cosinekitty.github.io/sequencer_encyclopedia/data/modules.json';
+const data = await (await fetch(url)).json();
+
+// Quantized, 16 steps or more, with a Reset input
+const found = data.modules.filter(m =&gt;
+  ['always', 'optional'].includes(m.cv) &amp;&amp;
+  m.steps &gt;= 16 &amp;&amp;
+  m.voltage_control.includes('Reset'));</code></pre>
+<p>The file changes when modules are added or corrected, and fields may be added or changed too. If you need it to stay the same, copy it or link to a particular commit <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a>. A simpler <a href="sequencers.csv">spreadsheet file</a> has most of the same facts.</p>
+<p>The data is under the <a href="https://github.com/cosinekitty/sequencer_encyclopedia/blob/main/LICENSE">MIT license</a>. That doesn’t cover the panel pictures, whose designs belong to their makers.</p>
+
+<h2>Before you rely on it</h2>
+<ul>
+<li>The entries were compiled with AI help and may contain mistakes.</li>
+<li>In most fields, <code>null</code> means the sources didn’t settle it. Don’t read it as “no”. The exceptions are described below.</li>
+<li>The popularity fields are an opinion, not a fact.</li>
+<li>The NYSTHI entries rely on <a href="https://gabriel-roth.github.io/nysthi-docs">gabe.roth’s NYSTHI documentation</a>. Please credit it too if you use them.</li>
+</ul>
+
+<h2>The whole file</h2>
+<dl>
+<div><dt><code>checked</code></dt><dd class="t">text</dd><dd>The date the list was last checked against the VCV Library, as <code>YYYY-MM-DD</code>.</dd></div>
+<div><dt><code>plugins</code></dt><dd class="t">object</dd><dd>The plugins, by their VCV slug.</dd></div>
+<div><dt><code>modules</code></dt><dd class="t">list of objects</dd><dd>The modules.</dd></div>
+</dl>
+
+<h2>Each plugin</h2>
+<dl data-fields="plugin">
+<div><dt><code>brand</code></dt><dd class="t">text</dd><dd>The maker’s name as shown in the VCV Library.</dd></div>
+<div><dt><code>library_version</code></dt><dd class="t">text</dd><dd>The version in the VCV Library when it was checked.</dd></div>
+<div><dt><code>checked_version</code></dt><dd class="t">text or null</dd><dd>The version of the source code we read. It can be slightly different from the Library’s. Null or missing if we read no source code.</dd></div>
+<div><dt><code>repo</code></dt><dd class="t">text or null</dd><dd>Address of the public source code. Null or missing if we read none.</dd></div>
+<div><dt><code>commit</code></dt><dd class="t">text or null</dd><dd>The exact commit we read.</dd></div>
+</dl>
+
+<h2>Each module: what it is</h2>
+<dl data-fields="module">
+<div><dt><code>plugin</code>, <code>slug</code></dt><dd class="t">text</dd><dd>VCV’s own identifiers. Together they are unique; <code>slug</code> alone isn’t. The Library page is <code>https://library.vcvrack.com/{plugin}/{slug}</code>.</dd></div>
+<div><dt><code>name</code></dt><dd class="t">text</dd><dd>The name people see.</dd></div>
+<div><dt><code>summary</code></dt><dd class="t">text</dd><dd>What it does, in a sentence or two.</dd></div>
+<div><dt><code>notes</code></dt><dd class="t">list of text</dd><dd>Other things worth knowing. May be empty.</dd></div>
+<div><dt><code>groups</code></dt><dd class="t">list</dd><dd>Who decides the notes. A module can be in more than one group.
+<ul><li><code>user</code>: you set each step yourself</li><li><code>partial</code>: an algorithm decides, and you shape its choices</li><li><code>computer</code>: the module decides, and you can’t shape the choices</li></ul></dd></div>
+<div><dt><code>width</code></dt><dd class="t">number</dd><dd>Panel width in HP, worked out from the picture.</dd></div>
+</dl>
+
+<h2>Each module: what it puts out</h2>
+<dl data-fields="module">
+<div><dt><code>cv</code></dt><dd class="t">text or null</dd><dd>Whether its voltages are quantized to notes.
+<ul><li><code>always</code></li><li><code>optional</code>: you can choose, or it has outputs of both kinds</li><li><code>never</code>: any voltage</li><li><code>none</code>: it has no CV output, only gates or triggers</li></ul></dd></div>
+<div><dt><code>gates</code></dt><dd class="t">true, false or null</dd><dd>It puts out gates or triggers.</dd></div>
+<div><dt><code>channels</code></dt><dd class="t">number or null</dd><dd>How many separate sequences it can put out at once.</dd></div>
+<div><dt><code>poly</code></dt><dd class="t">true, false or null</dd><dd>It has a polyphonic output.</dd></div>
+<div><dt><code>range</code></dt><dd class="t">text or null</dd><dd>The range of its output voltages. Null means we didn’t record it.</dd></div>
+<div><dt><code>extra_outputs</code></dt><dd class="t">list</dd><dd>Any of <code>End of cycle</code>, <code>Clock</code> and <code>Step</code>. <code>Step</code> means an output for the current step, or one for each step.</dd></div>
+</dl>
+
+<h2>Each module: how it plays</h2>
+<dl data-fields="module">
+<div><dt><code>steps</code></dt><dd class="t">number or null</dd><dd>The most steps one sequence can have. Null means it has no fixed steps, unless <code>steps_unknown</code> is there.</dd></div>
+<div><dt><code>steps_unknown</code></dt><dd class="t">true, or missing</dd><dd>The number of steps couldn’t be found.</dd></div>
+<div><dt><code>layouts</code></dt><dd class="t">list, or missing</dd><dd>For modules that trade steps for channels: pairs of <code>[steps, channels]</code>. <code>[[32, 1], [16, 2]]</code> means one channel of 32 steps or two of 16.</dd></div>
+<div><dt><code>length</code></dt><dd class="t">text or null</dd><dd>The sequence lengths you can choose, in words. Null means it wasn’t recorded or doesn’t apply.</dd></div>
+<div><dt><code>directions</code></dt><dd class="t">list of text</dd><dd>The orders it can play its steps in, such as <code>Forward</code> or <code>Random</code>. The wording varies a little between modules.</dd></div>
+<div><dt><code>repeat</code></dt><dd class="t">text or null</dd><dd>Whether it plays the same thing again.
+<ul><li><code>fixed</code>: it repeats exactly until you change something</li><li><code>optional</code>: it can repeat or vary</li><li><code>never</code></li></ul></dd></div>
+<div><dt><code>patterns</code></dt><dd class="t">number or null</dd><dd>How many patterns it holds.</dd></div>
+<div><dt><code>song</code></dt><dd class="t">true, false or null</dd><dd>It can play its patterns in an order you set.</dd></div>
+<div><dt><code>internal_clock</code></dt><dd class="t">true, false or null</dd><dd>It can run without a clock from another module.</dd></div>
+<div><dt><code>ratchet</code></dt><dd class="t">true, false or null</dd><dd>A step can play several quick triggers.</dd></div>
+<div><dt><code>step_length</code></dt><dd class="t">true, false or null</dd><dd>Steps can last different lengths of time, for example by repeating or tying them.</dd></div>
+<div><dt><code>gate_length</code></dt><dd class="t">text or null</dd><dd>What you can set.
+<ul><li><code>none</code>: nothing</li><li><code>choice</code>: trigger or gate, by a setting or from separate outputs</li><li><code>global</code>: one length for all steps</li><li><code>step</code>: a length for each step</li></ul></dd></div>
+<div><dt><code>accent</code></dt><dd class="t">true, false or null</dd><dd>It has accents or velocity.</dd></div>
+<div><dt><code>slide</code></dt><dd class="t">true, false or null</dd><dd>It can glide from one voltage to the next.</dd></div>
+<div><dt><code>probability</code></dt><dd class="t">text or null</dd><dd>What the chance setting applies to.
+<ul><li><code>none</code>: there is no such setting</li><li><code>global</code>: the whole sequence</li><li><code>step</code>: each step</li></ul></dd></div>
+</dl>
+<p>Many of these fields can have a short remark beside them, in a field with the same name plus <code>_note</code>. For example, <code>channels_note</code> goes with <code>channels</code>. It is missing when there is nothing to add.</p>
+
+<h2>Each module: its controls and jacks</h2>
+<dl data-fields="module">
+<div><dt><code>voltage_control</code></dt><dd class="t">list</dd><dd>What you can control from its input jacks. Any of <code>Reset</code>, <code>Run</code>, <code>Speed</code>, <code>Swing</code>, <code>Length</code>, <code>Direction</code>, <code>Step select</code>, <code>Rotation</code>, <code>Pattern</code>, <code>Step values</code>, <code>Transpose</code>, <code>Scale</code>, <code>Gate length</code>, <code>Probability</code>, <code>Density</code>, <code>Randomize</code>, <code>Seed</code> and <code>Record</code>.</dd></div>
+<div><dt><code>inputs</code>, <code>outputs</code></dt><dd class="t">list of text or null</dd><dd>The names of its jacks, mostly the module’s own and shortened in places. Null means we didn’t list them.</dd></div>
+<div><dt><code>menu</code></dt><dd class="t">list of text or null</dd><dd>Useful settings in its right-click menu, in our words. Null means we didn’t list them.</dd></div>
+<div><dt><code>incomplete</code></dt><dd class="t">list, or missing</dd><dd>Names of lists that may lack something: <code>voltage_control</code>, <code>extra_outputs</code> or <code>directions</code>. If a list is named here, something missing from it is unknown, not absent.</dd></div>
+</dl>
+
+<h2>Each module: where the facts came from</h2>
+<dl data-fields="module">
+<div><dt><code>files</code></dt><dd class="t">list of text, or missing</dd><dd>The files we read in the plugin’s <code>repo</code>, at its <code>commit</code>.</dd></div>
+<div><dt><code>docs</code></dt><dd class="t">text, or missing</dd><dd>For NYSTHI modules, the page we used in <a href="https://github.com/gabriel-roth/nysthi-docs/tree/HEAD/modules">gabe.roth’s documentation</a>, without <code>.md</code>.</dd></div>
+<div><dt><code>manual</code></dt><dd class="t">text or null</dd><dd>Address of the manual.</dd></div>
+</dl>
+
+<h2>Each module: popularity (an opinion)</h2>
+<p>These fields are a rough guess at how much a module gets used, not how good it is. The <a href="./#pop">main page</a> explains how it’s worked out.</p>
+<dl data-fields="module">
+<div><dt><code>used_by</code></dt><dd class="t">number</dd><dd>How many people in our sample posted a patch on Patchstorage that uses it.</dd></div>
+<div><dt><code>used_of</code></dt><dd class="t">number</dd><dd>How many people in the sample posted since the module came out, so could have used it.</dd></div>
+<div><dt><code>popularity</code></dt><dd class="t">1 to 5</dd><dd>The score shown on the page.</dd></div>
+<div><dt><code>popularity_score</code></dt><dd class="t">number</dd><dd>A finer number, used only for sorting.</dd></div>
+<div><dt><code>popularity_basis</code></dt><dd class="t">text</dd><dd>What the score rests on.
+<ul><li><code>use</code>: patches that use the module</li><li><code>plugin</code>: mostly its plugin, because no patch in the sample uses the module</li><li><code>none</code>: very little, because no patch uses it and the plugin is a paid one, for which the Library shows no subscribers</li><li><code>new</code>: too few people posted after it came out to tell</li></ul></dd></div>
+</dl>
+
+<h2>Pictures</h2>
+<p>Each module’s panel picture is at <code>screenshots/{plugin}/{slug}.webp</code>. The pictures come from the VCV Library.</p>
+
+<h2>Something wrong?</h2>
+<p>Please say so in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">VCV Community forum</a> or open an <a href="https://github.com/cosinekitty/sequencer_encyclopedia/issues">issue on GitHub</a>.</p>
+</main>
+</body>
+</html>
