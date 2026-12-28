@@ -15,7 +15,13 @@ The entries were compiled with AI help, mostly from each module's source code, a
 - `screenshots.py`: fetches any missing panel pictures from the VCV Library into `screenshots/`. Needs Pillow.
 - `build.py`: checks the data, then writes `index.html` and `sequencers.csv`. Run it with `python3 build.py` after any change.
 
-`inputs`, `outputs` and `cpu` in `modules.json` were mostly measured by loading each plugin outside Rack. `cpu` compares a module with VCV's SEQ 3, which is 1; `null` means it wasn't measured. In other fields, `null` means unknown or not applicable.
+`inputs` and `outputs` in `modules.json` were mostly read by loading each plugin outside Rack. `width` is the panel width in HP, worked out from the pictures. In most fields, `null` means unknown or not applicable.
+
+The popularity fields are an opinion, not a fact:
+
+- `used_by` and `used_of`: how many of the sampled Patchstorage authors have the module in a patch, out of those who posted after it was released. The sample is 353 authors who posted since Rack 2 came out, mostly one patch each.
+- `popularity`: 1 to 5, from that count, a little credit for downloads, and the plugin's VCV Library subscribers compared with plugins of a similar age. `popularity_score` is the finer number used for sorting.
+- `popularity_basis`: `use` if a sampled patch has the module, `plugin` if none does (so the score mostly comes from its plugin), or `new` if fewer than 100 sampled authors posted after its release.
 
 ## License
 

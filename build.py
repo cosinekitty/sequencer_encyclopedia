@@ -11,6 +11,7 @@ CHOICES = {
     "probability": {"none", "step", "global"},
     "repeat": {"fixed", "optional", "never"},
     "gate_length": {"none", "choice", "global", "step"},
+    "popularity_basis": {"use", "plugin", "new"},
 }
 FLAGS = ["gates", "poly", "ratchet", "step_length", "slide", "accent", "song", "internal_clock"]
 LISTS = {
@@ -24,7 +25,8 @@ LISTS = {
 COLUMNS = [
     "plugin", "slug", "name", "groups", "summary", "cv", "gates", "steps", "length", "channels",
     "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock",
-    "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "menu", "cpu", "notes", "manual",
+    "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "menu", "width",
+    "used_by", "used_of", "popularity", "popularity_basis", "notes", "manual",
 ]
 
 
@@ -52,8 +54,9 @@ def check(data):
         assert m["patterns"] is None or m["patterns"] > 0, f"{key}: patterns"
         for field, allowed in LISTS.items():
             assert set(m[field]) <= allowed, f"{key}: {field}"
-        # "cpu" compares the module with VCV's SEQ 3, which is 1.
-        assert m["cpu"] is None or m["cpu"] > 0, f"{key}: cpu"
+        assert m["width"] > 0, f"{key}: width"
+        assert 0 <= m["used_by"] <= m["used_of"], f"{key}: used_by"
+        assert m["popularity"] in range(1, 6) and m["popularity_score"] > 0, f"{key}: popularity"
         # "layouts" lists [steps, channels] pairs when a module trades one for the other.
         if "layouts" in m:
             assert max(l[0] for l in m["layouts"]) == m["steps"], f"{key}: layouts"
