@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sequencer Encyclopedia</title>
-<meta name="claude:search" content="A searchable encyclopedia of VCV Rack modules that generate sequences of voltages, gates or triggers. Filter by who controls the notes, output type, number of steps, channels, ratcheting, polyphony and more. Blue-gray header, white list, each module drawn as a grid of step lamps.">
+<meta name="claude:search" content="A searchable encyclopedia of VCV Rack modules that generate sequences of voltages, gates or triggers. Filter by who controls the notes, output type, number of steps, channels, ratcheting, accents, voltage control, CPU use and more. Blue-gray header, white list, each module drawn as a grid of step lamps.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#161512,#f1efe8);--soft:light-dark(#5b584f,#b3afa3);--line:light-dark(#d9d6cc,#3a3933);--field:light-dark(#f4f2ea,#22211e);--top:light-dark(#b7c5d3,#9db0c2);--lamp:light-dark(#e0261c,#ff5a4d);--link:light-dark(#0b4fb3,#8bb8ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -43,11 +43,12 @@ h3{font-size:22px;line-height:1.15;margin:0}h3 span{font-weight:400;font-size:16
 summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--link);width:max-content}
 dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:0;font-size:15px}
 dt{color:var(--soft)}dd{margin:0}
-details ul{padding-left:20px;margin:12px 0}.src{font-size:14px;color:var(--soft);margin:0}
-#more{margin:0}#more summary{display:none}
+details ul:not(.tags){padding-left:20px;margin:12px 0}.src{font-size:14px;color:var(--soft);margin:0}
+#more{margin:0}#more>summary{display:none}
+.sub{border-top:1px solid var(--line)}.sub:last-of-type{border-bottom:1px solid var(--line)}#dv{margin-top:12px}.sub>div{padding-bottom:8px}
 .empty{padding:32px 0;font-size:18px}
 footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}footer p{max-width:75ch}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}#more summary{display:block}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}#more>summary{display:block}}
 @media(max-width:560px){article{grid-template-columns:minmax(0,1fr);gap:12px}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}.pic p{margin-top:6px}}
 </style>
 </head>
@@ -55,7 +56,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}f
 <header>
 <h1>Sequencer Encyclopedia</h1>
 <p>Find VCV Rack modules that generate a series of voltages, gates or triggers, whether or not they are tagged as sequencers.</p>
-<p><strong>This is a pilot with __COUNT__ modules</strong>, so a missing module only means it hasn’t been added yet. Facts checked __CHECKED__.</p>
+<p><strong>This is a trial with __COUNT__ modules</strong>, so a missing module only means it hasn’t been added yet. Facts checked __CHECKED__.</p>
 </header>
 <main>
 <details id="more" open><summary>Filters</summary>
@@ -68,21 +69,25 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}f
 <label class="c"><input type="checkbox" name="o" value="q" id="o1"><span>Quantized CV<small>Notes in tune, always or as an option</small></span></label>
 <label class="c"><input type="checkbox" name="o" value="u" id="o2"><span>Unquantized CV<small>Any voltage</small></span></label>
 <label class="c"><input type="checkbox" name="o" value="g" id="o3"><span>Gates or triggers</span></label>
-<div class="two"><div><label class="f" for="s">Steps, at least</label><input type="number" id="s" name="s" min="1" max="999" inputmode="numeric" placeholder="Any"></div>
+<div class="two"><div><label class="f" for="s">Steps, at least</label><input type="number" id="s" name="s" min="1" max="9999" inputmode="numeric" placeholder="Any"></div>
 <div><label class="f" for="c">Channels, at least</label><input type="number" id="c" name="c" min="1" max="99" inputmode="numeric" placeholder="Any"></div></div>
 <h2>It must have</h2><div id="feats"></div>
+<details class="sub" id="dv"><summary>Voltage control of…</summary><div id="volts"></div></details>
+<details class="sub" id="de"><summary>Extra outputs</summary><div id="extra"></div></details>
+<label class="f" for="cpu">CPU use</label><select id="cpu" name="cpu"><option value="">Any</option><option value="1">Up to that of VCV SEQ 3</option><option value="2">Up to 2 times SEQ 3</option><option value="4">Up to 4 times SEQ 3</option></select>
 <label class="f" for="p">Plugin</label><select id="p" name="p"><option value="">All plugins</option></select>
 <p><button type="reset">Clear filters</button></p>
 </form></details>
 <section aria-label="Results">
-<label class="f" for="t" style="margin-top:0">Search</label><input type="search" id="t" placeholder="Name, plugin or word, such as drum" style="margin-bottom:18px">
-<div class="bar"><output id="n" aria-live="polite"></output><label for="sort">Sort by <select id="sort"><option value="name">Name</option><option value="steps">Most steps</option><option value="channels">Most channels</option><option value="plugin">Plugin</option></select></label></div>
+<label class="f" for="t" style="margin-top:0">Search</label><input type="search" id="t" placeholder="Name, plugin, jack or word, such as drum" style="margin-bottom:18px">
+<div class="bar"><output id="n" aria-live="polite"></output><label for="sort">Sort by <select id="sort"><option value="name">Name</option><option value="steps">Most steps</option><option value="channels">Most channels</option><option value="cpu">Lowest CPU use</option><option value="plugin">Plugin</option></select></label></div>
 <div id="list"></div>
 </section>
 </main>
 <footer>
 <p>Most facts come from reading each module’s source code. NYSTHI is closed source, so its facts come from <a href="https://gabriel-roth.github.io/nysthi-docs">documentation made by testing the modules</a>. “Unknown” means the sources didn’t settle it. The entries were compiled with AI help and may contain mistakes; each one links to its sources.</p>
-<p>The address bar keeps your filters, so you can copy it to share a search. Requested in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">VCV Community forum</a>. This is not an official VCV project.</p>
+<p>Jack names mostly come from the modules themselves, shortened in places. CPU use is a rough guide: each module ran alone with its default settings, usually with a clock patched in, on one computer, and was compared with VCV’s SEQ 3, which used about 0.1% of one processor core. It leaves out drawing the panel, and more channels, notes or scripts will use more. “Not measured” means the module couldn’t be tested this way.</p>
+<p>The address bar keeps your filters, so you can copy it to share a search. The same facts are in a <a href="sequencers.csv">spreadsheet file</a>, and everything is <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a> under the MIT license. Requested in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">VCV Community forum</a>. This is not an official VCV project.</p>
 </footer>
 <script id="data" type="application/json">__DATA__</script>
 <script>{
@@ -95,42 +100,55 @@ P={none:'No',step:'Per step',global:'Yes, but not per step'},
 R={fixed:'Repeats exactly',optional:'Can repeat exactly or vary',never:'Does not repeat'},
 F=[['ratchet','Ratcheting','Several triggers within one step',m=>m.ratchet],
 ['len','Steps of different lengths','By step length, repeats or ties',m=>m.step_length],
+['acc','Accents or velocity','',m=>m.accent],
+['gl','Adjustable gate length','For all steps or per step',m=>m.gate_length!='none'],
+['gls','Gate length per step','',m=>m.gate_length=='step'],
 ['prob','Probability per step','',m=>m.probability=='step'],
 ['slide','Slide or smoothing','',m=>m.slide],
 ['poly','Polyphonic output','',m=>m.poly],
-['pat','Several stored patterns','',m=>m.patterns>1],
+['pat','Several stored patterns','',m=>m.patterns===null?null:m.patterns>1],
 ['song','Song mode','Chains patterns into a song',m=>m.song],
 ['clk','Its own clock','Runs without a clock module',m=>m.internal_clock],
 ['rep','Can repeat exactly','',m=>m.repeat!='never']],
+L={none:'Not adjustable',global:'One setting for all steps',step:'Per step'},
+V=['Reset','Run','Speed','Swing','Length','Direction','Step select','Rotation','Pattern','Step values','Transpose','Scale','Gate length','Probability','Density','Randomize','Seed','Record'],
+VH={Run:'Start and stop',Speed:'Of its own clock',Length:'Number of steps','Step select':'Jump to a step',Rotation:'Shift the pattern along','Step values':'The voltages of the steps',Density:'How many steps play',Seed:'Same seed, same random result',Record:'Writes notes or gates from outside'},
+E={'End of cycle':'End of cycle',Clock:'Clock',Step:'One output per step'},EH={Clock:'A copy or division of it'},
+id=v=>v.toLowerCase().replace(/ /g,'-'),
+box=(n,v,l,h)=>`<label class="c"><input type="checkbox" name="${n}" value="${v}" id="${n}-${v}"><span>${l}${h?`<small>${h}</small>`:''}</span></label>`,
 yn=v=>v===null?'Unknown':v?'Yes':'No';
-$('feats').innerHTML=F.map(([k,l,h])=>`<label class="c"><input type="checkbox" name="x" value="${k}" id="x-${k}"><span>${l}${h?`<small>${h}</small>`:''}</span></label>`).join('');
+$('feats').innerHTML=F.map(([k,l,h])=>box('x',k,l,h)).join('');
+$('volts').innerHTML=V.map(v=>box('v',id(v),v,VH[v])).join('');
+$('extra').innerHTML=Object.keys(E).map(v=>box('e',id(v),E[v],EH[v])).join('');
 $('p').insertAdjacentHTML('beforeend',[...new Set(D.modules.map(m=>m.plugin))].sort((a,b)=>D.plugins[a].brand.localeCompare(D.plugins[b].brand)).map(p=>`<option value="${esc(p)}">${esc(D.plugins[p].brand)}</option>`).join(''));
 const brand=m=>D.plugins[m.plugin].brand,
 note=(a,b)=>b?`${a}. ${b}`:a,
-sources=m=>{const p=D.plugins[m.plugin];return m.docs?`<a href="https://github.com/gabriel-roth/nysthi-docs/blob/HEAD/modules/${m.docs}.md">tested documentation</a>`:m.files.map(f=>`<a href="${p.repo}/blob/${p.commit}/${f}">${esc(f.split('/').pop())}</a>`).join(', ')+` (version ${esc(p.checked_version)}${p.checked_version!=p.library_version?`; the Library had ${esc(p.library_version)}`:''})`},
-card=(m,un)=>`<article><div class="pic">${m.steps?`<div class="lamps" aria-hidden="true">${'<i></i>'.repeat(m.steps)}</div><p><b>${m.steps} steps</b>${m.steps_note?'<br>'+esc(m.steps_note):''}</p>`:'<div class="free" aria-hidden="true"></div><p><b>No fixed steps</b><br>A new result on each clock</p>'}</div>
+sources=m=>{const p=D.plugins[m.plugin];return m.docs?`<a href="https://github.com/gabriel-roth/nysthi-docs/blob/HEAD/modules/${m.docs}.md">tested documentation</a>`:m.files.map(f=>`<a href="${p.repo}/${p.repo.includes('gitlab')?'-/':''}blob/${p.commit}/${f}">${esc(f.split('/').pop())}</a>`).join(', ')+` (version ${esc(p.checked_version)}${p.checked_version!=p.library_version?`; the Library had ${esc(p.library_version)}`:''})`},
+card=(m,un)=>`<article><div class="pic">${m.steps?`<div class="lamps" aria-hidden="true">${'<i></i>'.repeat(Math.min(m.steps,128))}</div><p><b>${m.steps.toLocaleString('en')} steps</b>${m.steps_note?'<br>'+esc(m.steps_note):''}</p>`:`<div class="free" aria-hidden="true"></div><p><b>No fixed steps</b><br>${esc(m.steps_note||(m.length?'':'A new result on each clock'))}</p>`}</div>
 <div><h3>${esc(m.name)} <span>${esc(brand(m))}</span></h3><p class="g">${m.groups.map(g=>G[g]).join(' / ')}</p><p class="sum">${esc(m.summary)}</p>
-<ul class="tags">${[m.cv=='none'?'':m.cv=='never'?'Unquantized CV':m.cv=='always'?'Quantized CV':'CV, quantized or not',m.gates&&'Gates or triggers',m.channels+(m.channels>1?' channels':' channel'),m.ratchet&&'Ratcheting',m.probability=='step'&&'Per-step probability',m.poly&&'Polyphonic',m.song&&'Song mode'].filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul>
+<ul class="tags">${[m.cv=='none'?'':m.cv=='never'?'Unquantized CV':m.cv=='always'?'Quantized CV':'CV, quantized or not',m.gates&&'Gates or triggers',m.channels+(m.channels>1?' channels':' channel'),m.ratchet&&'Ratcheting',m.probability=='step'&&'Per-step probability',m.poly&&'Polyphonic',m.accent&&'Accents',m.song&&'Song mode'].filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul>
 ${un.length?`<p class="q">Not known: ${un.join(', ').toLowerCase()}</p>`:''}
-<details><summary>All details</summary><dl>${[['CV output',note(Q[m.cv],m.cv_note)],['Gates or triggers',yn(m.gates)],['Voltage range',m.range],['Channels',note(m.channels,m.channels_note)],['Polyphonic output',note(yn(m.poly),m.poly_note)],['Repetition',R[m.repeat]],['Play order',m.directions.join(', ')],['Ratcheting',note(yn(m.ratchet),m.ratchet_note)],['Different step lengths',note(yn(m.step_length),m.step_length_note)],['Probability',note(P[m.probability],m.probability_note)],['Slide or smoothing',note(yn(m.slide),m.slide_note)],['Stored patterns',note(m.patterns,m.patterns_note)],['Song mode',yn(m.song)],['Own clock',yn(m.internal_clock)]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+<details><summary>All details</summary><dl>${[['CV output',note(Q[m.cv],m.cv_note)],['Gates or triggers',note(yn(m.gates),m.gates_note)],['Voltage range',m.range],['Sequence length',m.length&&note(m.length,m.length_note)],['Channels',note(m.channels,m.channels_note)],['Polyphonic output',note(yn(m.poly),m.poly_note)],['Repetition',R[m.repeat]],['Play order',m.directions.join(', ')],['Ratcheting',note(yn(m.ratchet),m.ratchet_note)],['Different step lengths',note(yn(m.step_length),m.step_length_note)],['Gate length',note(L[m.gate_length],m.gate_length_note)],['Accents or velocity',note(yn(m.accent),m.accent_note)],['Probability',note(P[m.probability],m.probability_note)],['Slide or smoothing',note(yn(m.slide),m.slide_note)],['Stored patterns',note(m.patterns===null?'Unknown':m.patterns,m.patterns_note)],['Song mode',note(yn(m.song),m.song_note)],['Own clock',note(yn(m.internal_clock),m.internal_clock_note)],['Voltage control of',m.voltage_control.join(', ')||'Nothing in the filter list'],['Input jacks',m.inputs.join(', ')||'None'],['Output jacks',m.outputs.join(', ')||'None'],['CPU use',m.cpu?m.cpu==1?'About the same as VCV SEQ 3':`About ${m.cpu} times VCV SEQ 3`:'Not measured']].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
 <ul>${m.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="src"><a href="https://library.vcvrack.com/${m.plugin}/${m.slug}">See it in the VCV Library</a>. Checked against: ${sources(m)}.</p></details></div></article>`,
 val=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value),
-draw=()=>{const g=val('g'),o=val('o'),x=val('x'),s=+$('s').value,c=+$('c').value,p=$('p').value,w=fold($('t').value).split(/\s+/).filter(Boolean),k=$('sort').value,hit=[];
+draw=()=>{const g=val('g'),o=val('o'),x=val('x'),v=val('v'),e=val('e'),z=+$('cpu').value,s=+$('s').value,c=+$('c').value,p=$('p').value,w=fold($('t').value).split(/\s+/).filter(Boolean),k=$('sort').value,hit=[];
 for(const m of D.modules){const un=[];
 if(g.length&&!g.some(v=>m.groups.includes(v)))continue;
 if(o.includes('q')&&!['always','optional'].includes(m.cv)||o.includes('u')&&!['never','optional'].includes(m.cv)||o.includes('g')&&!m.gates)continue;
 if(!(m.layouts||[[m.steps,m.channels]]).some(l=>(!s||l[0]>=s)&&(!c||l[1]>=c))||p&&m.plugin!=p)continue;
-const h=fold([m.name,m.slug,brand(m),m.plugin,m.summary,...m.notes,...m.directions].join(' '));if(!w.every(q=>h.includes(q)))continue;
+const h=fold([m.name,m.slug,brand(m),m.plugin,m.summary,...m.notes,...m.directions,...m.voltage_control,...m.extra_outputs,...m.inputs,...m.outputs,...Object.keys(m).filter(k=>k.endsWith('_note')).map(k=>m[k])].join(' '));if(!w.every(q=>h.includes(q)))continue;
 if(F.some(([id,l,,t])=>{if(!x.includes(id))return false;const v=t(m);if(v===null)un.push(l);return v===false||v===undefined}))continue;
+if(!v.every(q=>m.voltage_control.some(c=>id(c)==q))||!e.every(q=>m.extra_outputs.some(c=>id(c)==q)))continue;
+if(z){if(m.cpu===null)un.push('CPU use');else if(m.cpu>z)continue}
 hit.push([m,un])}
-const by={name:()=>0,steps:(a,b)=>(b.steps||0)-(a.steps||0),channels:(a,b)=>b.channels-a.channels,plugin:(a,b)=>brand(a).localeCompare(brand(b))}[k];
+const by={name:()=>0,steps:(a,b)=>(b.steps||0)-(a.steps||0),channels:(a,b)=>b.channels-a.channels,cpu:(a,b)=>(a.cpu||1e9)-(b.cpu||1e9),plugin:(a,b)=>brand(a).localeCompare(brand(b))}[k];
 hit.sort((a,b)=>a[1].length-b[1].length||by(a[0],b[0])||fold(a[0].name).localeCompare(fold(b[0].name)));
 const sure=hit.filter(h=>!h[1].length).length,may=hit.length-sure;
 $('n').textContent=`${sure} of ${D.modules.length} modules`+(may?`, plus ${may} possible`:'');
-$('list').innerHTML=hit.map(h=>card(...h)).join('')||'<p class="empty">No module in the pilot matches all of these. Try removing a filter.</p>';
-const u=new URLSearchParams;for(const[n,v]of[['g',g],['o',o],['x',x]])if(v.length)u.set(n,v.join('.'));for(const i of['s','c','p','t'])if($(i).value)u.set(i,$(i).value);if(k!='name')u.set('sort',k);
+$('list').innerHTML=hit.map(h=>card(...h)).join('')||'<p class="empty">No module in this trial matches all of these. Try removing a filter.</p>';
+const u=new URLSearchParams;for(const[n,a]of[['g',g],['o',o],['x',x],['v',v],['e',e]])if(a.length)u.set(n,a.join('.'));for(const i of['s','c','p','cpu','t'])if($(i).value)u.set(i,$(i).value);if(k!='name')u.set('sort',k);
 try{history.replaceState(null,'','#'+u)}catch(e){}},
-load=()=>{const u=new URLSearchParams(location.hash.slice(1));for(const n of['g','o','x']){const v=(u.get(n)||'').split('.');document.querySelectorAll(`[name=${n}]`).forEach(e=>e.checked=v.includes(e.value))}for(const i of['s','c','p','t'])$(i).value=u.get(i)||'';$('sort').value=u.get('sort')||'name';if(!$('sort').value)$('sort').value='name';draw()};
+load=()=>{const u=new URLSearchParams(location.hash.slice(1));for(const n of['g','o','x','v','e']){const v=(u.get(n)||'').split('.');document.querySelectorAll(`[name=${n}]`).forEach(e=>e.checked=v.includes(e.value))}for(const i of['s','c','p','cpu','t'])$(i).value=u.get(i)||'';if(u.get('v'))$('dv').open=true;if(u.get('e'))$('de').open=true;$('sort').value=u.get('sort')||'name';if(!$('sort').value)$('sort').value='name';draw()};
 $('f').addEventListener('input',draw);$('t').addEventListener('input',draw);$('sort').addEventListener('change',draw);
 $('f').addEventListener('submit',e=>e.preventDefault());$('f').addEventListener('reset',()=>{$('t').value='';setTimeout(draw)});addEventListener('hashchange',load);
 if(innerWidth<=860)$('more').open=false;

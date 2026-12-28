@@ -10,12 +10,21 @@ CHOICES = {
     "cv": {"always", "optional", "never", "none"},
     "probability": {"none", "step", "global"},
     "repeat": {"fixed", "optional", "never"},
+    "gate_length": {"none", "global", "step"},
 }
-FLAGS = ["gates", "poly", "ratchet", "step_length", "slide", "song", "internal_clock"]
+FLAGS = ["gates", "poly", "ratchet", "step_length", "slide", "accent", "song", "internal_clock"]
+LISTS = {
+    "voltage_control": {
+        "Reset", "Run", "Speed", "Swing", "Length", "Direction", "Step select", "Rotation", "Pattern",
+        "Step values", "Transpose", "Scale", "Gate length", "Probability", "Density", "Randomize", "Seed",
+        "Record",
+    },
+    "extra_outputs": {"End of cycle", "Clock", "Step"},
+}
 COLUMNS = [
-    "plugin", "slug", "name", "groups", "summary", "cv", "gates", "steps", "channels", "poly",
-    "ratchet", "step_length", "probability", "slide", "patterns", "song", "internal_clock",
-    "repeat", "directions", "range", "notes",
+    "plugin", "slug", "name", "groups", "summary", "cv", "gates", "steps", "length", "channels",
+    "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock",
+    "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "cpu", "notes",
 ]
 
 
@@ -32,7 +41,12 @@ def check(data):
         for field in FLAGS:
             assert m[field] in (True, False, None), f"{key}: {field}"
         assert m["steps"] is None or m["steps"] > 0, f"{key}: steps"
-        assert m["channels"] > 0 and m["patterns"] > 0, f"{key}: counts"
+        assert m["channels"] > 0, f"{key}: channels"
+        assert m["patterns"] is None or m["patterns"] > 0, f"{key}: patterns"
+        for field, allowed in LISTS.items():
+            assert set(m[field]) <= allowed, f"{key}: {field}"
+        # "cpu" compares the module with VCV's SEQ 3, which is 1.
+        assert m["cpu"] is None or m["cpu"] > 0, f"{key}: cpu"
         # "layouts" lists [steps, channels] pairs when a module trades one for the other.
         if "layouts" in m:
             assert max(l[0] for l in m["layouts"]) == m["steps"], f"{key}: layouts"
