@@ -28,8 +28,8 @@ button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:1px so
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:12px}
 .bar output{font-size:22px;font-weight:800}.bar label{display:flex;gap:8px;align-items:center}.bar select{width:auto}
-article{display:grid;grid-template-columns:172px minmax(0,1fr);gap:22px;padding:22px 0;border-bottom:1px solid var(--line)}
-.pic{padding-top:4px}
+article{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;padding:22px 0;border-bottom:1px solid var(--line)}
+.pic{padding-top:4px}.shot{display:block;width:max-content;max-width:100%;margin-bottom:12px}.shot img{display:block;max-width:100%;height:auto;background:var(--field);border-radius:2px}
 .lamps{display:grid;grid-template-columns:repeat(16,8px);gap:2px}
 .lamps i{width:8px;height:8px;border-radius:50%;background:var(--lamp)}
 .pic p{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--soft)}.pic b{font-size:17px;color:var(--ink)}
@@ -85,9 +85,9 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}f
 </section>
 </main>
 <footer>
-<p>Most facts come from reading each module’s source code. NYSTHI is closed source, so its facts come from <a href="https://gabriel-roth.github.io/nysthi-docs">documentation made by testing the modules</a>. “Unknown” means the sources didn’t settle it. The entries were compiled with AI help and may contain mistakes; each one links to its sources.</p>
+<p>Most facts come from reading each module’s source code, including its right-click menu. NYSTHI is closed source, so its facts come from <a href="https://gabriel-roth.github.io/nysthi-docs">documentation made by testing the modules</a>. “Unknown” means the sources didn’t settle it. The entries were compiled with AI help and may contain mistakes; each one links to its sources.</p>
 <p>Jack names mostly come from the modules themselves, shortened in places. CPU use is a rough guide: each module ran alone with its default settings, usually with a clock patched in, on one computer, and was compared with VCV’s SEQ 3, which used about 0.1% of one processor core. It leaves out drawing the panel, and more channels, notes or scripts will use more. “Not measured” means the module couldn’t be tested this way.</p>
-<p>The address bar keeps your filters, so you can copy it to share a search. The same facts are in a <a href="sequencers.csv">spreadsheet file</a>, and everything is <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a> under the MIT license. Requested in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">VCV Community forum</a>. This is not an official VCV project.</p>
+<p>The address bar keeps your filters, so you can copy it to share a search. The facts are also in a <a href="sequencers.csv">spreadsheet file</a>, and everything else is <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a> under the MIT license. Requested in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">VCV Community forum</a>. This is not an official VCV project. The panel pictures come from the VCV Library, and the designs belong to their makers.</p>
 </footer>
 <script id="data" type="application/json">__DATA__</script>
 <script>{
@@ -101,7 +101,7 @@ R={fixed:'Repeats exactly',optional:'Can repeat exactly or vary',never:'Does not
 F=[['ratchet','Ratcheting','Several triggers within one step',m=>m.ratchet],
 ['len','Steps of different lengths','By step length, repeats or ties',m=>m.step_length],
 ['acc','Accents or velocity','',m=>m.accent],
-['gl','Adjustable gate length','For all steps or per step',m=>m.gate_length!='none'],
+['gl','Adjustable gate length','More than a choice of trigger or gate',m=>['global','step'].includes(m.gate_length)],
 ['gls','Gate length per step','',m=>m.gate_length=='step'],
 ['prob','Probability per step','',m=>m.probability=='step'],
 ['slide','Slide or smoothing','',m=>m.slide],
@@ -110,7 +110,7 @@ F=[['ratchet','Ratcheting','Several triggers within one step',m=>m.ratchet],
 ['song','Song mode','Chains patterns into a song',m=>m.song],
 ['clk','Its own clock','Runs without a clock module',m=>m.internal_clock],
 ['rep','Can repeat exactly','',m=>m.repeat!='never']],
-L={none:'Not adjustable',global:'One setting for all steps',step:'Per step'},
+L={none:'Not adjustable',choice:'A few choices',global:'One setting for all steps',step:'Per step'},
 V=['Reset','Run','Speed','Swing','Length','Direction','Step select','Rotation','Pattern','Step values','Transpose','Scale','Gate length','Probability','Density','Randomize','Seed','Record'],
 VH={Run:'Start and stop',Speed:'Of its own clock',Length:'Number of steps','Step select':'Jump to a step',Rotation:'Shift the pattern along','Step values':'The voltages of the steps',Density:'How many steps play',Seed:'Same seed, same random result',Record:'Writes notes or gates from outside'},
 E={'End of cycle':'End of cycle',Clock:'Clock',Step:'One output per step'},EH={Clock:'A copy or division of it'},
@@ -124,19 +124,20 @@ $('p').insertAdjacentHTML('beforeend',[...new Set(D.modules.map(m=>m.plugin))].s
 const brand=m=>D.plugins[m.plugin].brand,
 note=(a,b)=>b?`${a}. ${b}`:a,
 sources=m=>{const p=D.plugins[m.plugin];return m.docs?`<a href="https://github.com/gabriel-roth/nysthi-docs/blob/HEAD/modules/${m.docs}.md">tested documentation</a>`:m.files.map(f=>`<a href="${p.repo}/${p.repo.includes('gitlab')?'-/':''}blob/${p.commit}/${f}">${esc(f.split('/').pop())}</a>`).join(', ')+` (version ${esc(p.checked_version)}${p.checked_version!=p.library_version?`; the Library had ${esc(p.library_version)}`:''})`},
-card=(m,un)=>`<article><div class="pic">${m.steps?`<div class="lamps" aria-hidden="true">${'<i></i>'.repeat(Math.min(m.steps,128))}</div><p><b>${m.steps.toLocaleString('en')} steps</b>${m.steps_note?'<br>'+esc(m.steps_note):''}</p>`:`<div class="free" aria-hidden="true"></div><p><b>No fixed steps</b><br>${esc(m.steps_note||(m.length?'':'A new result on each clock'))}</p>`}</div>
+shot=m=>{const[w,h]=m.picture;return `<a class="shot" href="https://library.vcvrack.com/screenshots/400/${m.plugin}/${m.slug}.webp"><img src="screenshots/${m.plugin}/${m.slug}.webp" width="${Math.round(w/2)}" height="${Math.round(h/2)}" loading="lazy" alt="Panel of ${esc(m.name)}; open a larger picture"></a>`},
+card=(m,un)=>`<article><div class="pic">${shot(m)}${m.steps?`<div class="lamps" aria-hidden="true">${'<i></i>'.repeat(Math.min(m.steps,128))}</div><p><b>${m.steps.toLocaleString('en')} steps</b>${m.steps_note?'<br>'+esc(m.steps_note):''}</p>`:`<div class="free" aria-hidden="true"></div><p><b>No fixed steps</b><br>${esc(m.steps_note||(m.length?'':'A new result on each clock'))}</p>`}</div>
 <div><h3>${esc(m.name)} <span>${esc(brand(m))}</span></h3><p class="g">${m.groups.map(g=>G[g]).join(' / ')}</p><p class="sum">${esc(m.summary)}</p>
 <ul class="tags">${[m.cv=='none'?'':m.cv=='never'?'Unquantized CV':m.cv=='always'?'Quantized CV':'CV, quantized or not',m.gates&&'Gates or triggers',m.channels+(m.channels>1?' channels':' channel'),m.ratchet&&'Ratcheting',m.probability=='step'&&'Per-step probability',m.poly&&'Polyphonic',m.accent&&'Accents',m.song&&'Song mode'].filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul>
 ${un.length?`<p class="q">Not known: ${un.join(', ').toLowerCase()}</p>`:''}
-<details><summary>All details</summary><dl>${[['CV output',note(Q[m.cv],m.cv_note)],['Gates or triggers',note(yn(m.gates),m.gates_note)],['Voltage range',m.range],['Sequence length',m.length&&note(m.length,m.length_note)],['Channels',note(m.channels,m.channels_note)],['Polyphonic output',note(yn(m.poly),m.poly_note)],['Repetition',R[m.repeat]],['Play order',m.directions.join(', ')],['Ratcheting',note(yn(m.ratchet),m.ratchet_note)],['Different step lengths',note(yn(m.step_length),m.step_length_note)],['Gate length',note(L[m.gate_length],m.gate_length_note)],['Accents or velocity',note(yn(m.accent),m.accent_note)],['Probability',note(P[m.probability],m.probability_note)],['Slide or smoothing',note(yn(m.slide),m.slide_note)],['Stored patterns',note(m.patterns===null?'Unknown':m.patterns,m.patterns_note)],['Song mode',note(yn(m.song),m.song_note)],['Own clock',note(yn(m.internal_clock),m.internal_clock_note)],['Voltage control of',m.voltage_control.join(', ')||'Nothing in the filter list'],['Input jacks',m.inputs.join(', ')||'None'],['Output jacks',m.outputs.join(', ')||'None'],['CPU use',m.cpu?m.cpu==1?'About the same as VCV SEQ 3':`About ${m.cpu} times VCV SEQ 3`:'Not measured']].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
-<ul>${m.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="src"><a href="https://library.vcvrack.com/${m.plugin}/${m.slug}">See it in the VCV Library</a>. Checked against: ${sources(m)}.</p></details></div></article>`,
+<details><summary>All details</summary><dl>${[['CV output',note(Q[m.cv],m.cv_note)],['Gates or triggers',note(yn(m.gates),m.gates_note)],['Voltage range',m.range],['Sequence length',m.length&&note(m.length,m.length_note)],['Channels',note(m.channels,m.channels_note)],['Polyphonic output',note(yn(m.poly),m.poly_note)],['Repetition',R[m.repeat]],['Play order',m.directions.join(', ')],['Ratcheting',note(yn(m.ratchet),m.ratchet_note)],['Different step lengths',note(yn(m.step_length),m.step_length_note)],['Gate length',note(L[m.gate_length],m.gate_length_note)],['Accents or velocity',note(yn(m.accent),m.accent_note)],['Probability',note(P[m.probability],m.probability_note)],['Slide or smoothing',note(yn(m.slide),m.slide_note)],['Stored patterns',note(m.patterns===null?'Unknown':m.patterns,m.patterns_note)],['Song mode',note(yn(m.song),m.song_note)],['Own clock',note(yn(m.internal_clock),m.internal_clock_note)],['Voltage control of',m.voltage_control.join(', ')||'Nothing in the filter list'],['Input jacks',m.inputs.join(', ')||'None'],['Output jacks',m.outputs.join(', ')||'None'],['Right-click menu',m.menu&&(m.menu.join('; ')||'No settings of its own')],['CPU use',m.cpu?m.cpu==1?'About the same as VCV SEQ 3':`About ${m.cpu} times VCV SEQ 3`:'Not measured']].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+<ul>${m.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="src"><a href="https://library.vcvrack.com/${m.plugin}/${m.slug}">See it in the VCV Library</a>. ${m.manual?`<a href="${esc(m.manual)}">Read the manual</a>. `:''}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(`VCV Rack ${brand(m)} ${m.name}`)}">Search YouTube for videos</a>. Checked against: ${sources(m)}.</p></details></div></article>`,
 val=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value),
 draw=()=>{const g=val('g'),o=val('o'),x=val('x'),v=val('v'),e=val('e'),z=+$('cpu').value,s=+$('s').value,c=+$('c').value,p=$('p').value,w=fold($('t').value).split(/\s+/).filter(Boolean),k=$('sort').value,hit=[];
 for(const m of D.modules){const un=[];
 if(g.length&&!g.some(v=>m.groups.includes(v)))continue;
 if(o.includes('q')&&!['always','optional'].includes(m.cv)||o.includes('u')&&!['never','optional'].includes(m.cv)||o.includes('g')&&!m.gates)continue;
 if(!(m.layouts||[[m.steps,m.channels]]).some(l=>(!s||l[0]>=s)&&(!c||l[1]>=c))||p&&m.plugin!=p)continue;
-const h=fold([m.name,m.slug,brand(m),m.plugin,m.summary,...m.notes,...m.directions,...m.voltage_control,...m.extra_outputs,...m.inputs,...m.outputs,...Object.keys(m).filter(k=>k.endsWith('_note')).map(k=>m[k])].join(' '));if(!w.every(q=>h.includes(q)))continue;
+const h=fold([m.name,m.slug,brand(m),m.plugin,m.summary,...m.notes,...m.directions,...m.voltage_control,...m.extra_outputs,...m.inputs,...m.outputs,...m.menu||[],...Object.keys(m).filter(k=>k.endsWith('_note')).map(k=>m[k])].join(' '));if(!w.every(q=>h.includes(q)))continue;
 if(F.some(([id,l,,t])=>{if(!x.includes(id))return false;const v=t(m);if(v===null)un.push(l);return v===false||v===undefined}))continue;
 if(!v.every(q=>m.voltage_control.some(c=>id(c)==q))||!e.every(q=>m.extra_outputs.some(c=>id(c)==q)))continue;
 if(z){if(m.cpu===null)un.push('CPU use');else if(m.cpu>z)continue}

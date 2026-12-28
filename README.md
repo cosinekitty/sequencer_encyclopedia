@@ -12,10 +12,11 @@ The entries were compiled with AI help, mostly from each module's source code, a
 
 - `data/modules.json`: the facts about each module. Edit this one.
 - `template.html`: the page's layout and filters.
+- `screenshots.py`: fetches any missing panel pictures from the VCV Library into `screenshots/`. Needs Pillow.
 - `build.py`: checks the data, then writes `index.html` and `sequencers.csv`. Run it with `python3 build.py` after any change.
 
 `inputs`, `outputs` and `cpu` in `modules.json` were mostly measured by loading each plugin outside Rack. `cpu` compares a module with VCV's SEQ 3, which is 1; `null` means it wasn't measured. In other fields, `null` means unknown or not applicable.
 
 ## License
 
-[MIT](LICENSE). The modules described here belong to their makers and have their own licenses.
+[MIT](LICENSE). This doesn't cover the pictures in `screenshots/`: they come from the VCV Library, and the panel designs belong to their makers. The modules have their own licenses.

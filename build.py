@@ -10,7 +10,7 @@ CHOICES = {
     "cv": {"always", "optional", "never", "none"},
     "probability": {"none", "step", "global"},
     "repeat": {"fixed", "optional", "never"},
-    "gate_length": {"none", "global", "step"},
+    "gate_length": {"none", "choice", "global", "step"},
 }
 FLAGS = ["gates", "poly", "ratchet", "step_length", "slide", "accent", "song", "internal_clock"]
 LISTS = {
@@ -24,8 +24,15 @@ LISTS = {
 COLUMNS = [
     "plugin", "slug", "name", "groups", "summary", "cv", "gates", "steps", "length", "channels",
     "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock",
-    "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "cpu", "notes",
+    "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "menu", "cpu", "notes", "manual",
 ]
+
+
+def picture_size(path):
+    """Width and height of a lossy WebP file."""
+    head = path.read_bytes()[:30]
+    assert head[12:16] == b"VP8 ", f"{path}: unexpected picture format"
+    return [int.from_bytes(head[i:i + 2], "little") & 0x3FFF for i in (26, 28)]
 
 
 def check(data):
@@ -68,6 +75,8 @@ def cell(value):
 def main():
     data = json.loads((ROOT / "data/modules.json").read_text(encoding="utf-8"))
     check(data)
+    for m in data["modules"]:
+        m["picture"] = picture_size(ROOT / "screenshots" / m["plugin"] / f"{m['slug']}.webp")
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     page = (ROOT / "template.html").read_text(encoding="utf-8")
     page = page.replace("__COUNT__", str(len(data["modules"])))
