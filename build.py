@@ -11,7 +11,7 @@ CHOICES = {
     "probability": {"none", "step", "global"},
     "repeat": {"fixed", "optional", "never"},
     "gate_length": {"none", "choice", "global", "step"},
-    "popularity_basis": {"use", "plugin", "new"},
+    "popularity_basis": {"use", "plugin", "new", "none"},
 }
 FLAGS = ["gates", "poly", "ratchet", "step_length", "slide", "accent", "song", "internal_clock"]
 LISTS = {
@@ -46,11 +46,11 @@ def check(data):
         assert m["plugin"] in data["plugins"], f"{key}: unknown plugin"
         assert m["groups"] and set(m["groups"]) <= GROUPS, f"{key}: groups"
         for field, allowed in CHOICES.items():
-            assert m[field] in allowed, f"{key}: {field}"
+            assert m[field] in allowed or m[field] is None and field != "popularity_basis", f"{key}: {field}"
         for field in FLAGS:
             assert m[field] in (True, False, None), f"{key}: {field}"
-        assert m["steps"] is None or m["steps"] > 0, f"{key}: steps"
-        assert m["channels"] > 0, f"{key}: channels"
+        assert m["steps"] is None or m["steps"] > 0 and not m.get("steps_unknown"), f"{key}: steps"
+        assert m["channels"] is None or m["channels"] > 0, f"{key}: channels"
         assert m["patterns"] is None or m["patterns"] > 0, f"{key}: patterns"
         for field, allowed in LISTS.items():
             assert set(m[field]) <= allowed, f"{key}: {field}"
@@ -61,7 +61,8 @@ def check(data):
         if "layouts" in m:
             assert max(l[0] for l in m["layouts"]) == m["steps"], f"{key}: layouts"
             assert max(l[1] for l in m["layouts"]) == m["channels"], f"{key}: layouts"
-        assert m.get("files") or m.get("docs"), f"{key}: no source given"
+        assert not m.get("files") or data["plugins"][m["plugin"]].get("commit"), f"{key}: no commit"
+        assert m["notes"] is not None, f"{key}: notes"
         assert all(c in m for c in COLUMNS), f"{key}: missing field"
 
 

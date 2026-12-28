@@ -28,7 +28,7 @@ button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:1px so
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:12px}
 .bar output{font-size:22px;font-weight:800}.bar label{display:flex;gap:8px;align-items:center}.bar select{width:auto}
-article{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;padding:22px 0;border-bottom:1px solid var(--line)}
+article{content-visibility:auto;contain-intrinsic-size:auto 330px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;padding:22px 0;border-bottom:1px solid var(--line)}
 .pic{padding-top:4px}.shot{display:block;width:max-content;max-width:100%;margin-bottom:12px}.shot img{display:block;max-width:100%;height:auto;background:var(--field);border-radius:2px}
 .lamps{display:grid;grid-template-columns:repeat(16,8px);gap:2px}
 .lamps i{width:8px;height:8px;border-radius:50%;background:var(--lamp)}
@@ -57,7 +57,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}f
 <header>
 <h1>Sequencer Encyclopedia</h1>
 <p>Find VCV Rack modules that generate a series of voltages, gates or triggers, whether or not they are tagged as sequencers.</p>
-<p><strong>This is a trial with __COUNT__ modules</strong>, so a missing module only means it hasn’t been added yet. Facts checked __CHECKED__.</p>
+<p>It covers <strong>__COUNT__ modules</strong> for Rack 2 from the VCV Library, checked __CHECKED__. If one is missing or something is wrong, please say so in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">forum</a>.</p>
 </header>
 <main>
 <details id="more" open><summary>Filters</summary>
@@ -86,9 +86,10 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}f
 </section>
 </main>
 <footer>
-<p>Most facts come from reading each module’s source code, including its right-click menu. NYSTHI is closed source, so its facts come from <a href="https://gabriel-roth.github.io/nysthi-docs">documentation made by testing the modules</a>. “Unknown” means the sources didn’t settle it. The entries were compiled with AI help and may contain mistakes; each one links to its sources.</p>
+<p>Most facts come from reading each module’s source code, and often its right-click menu. When the code isn’t public, they come from the manual, the VCV Library and the panel itself. For NYSTHI they come from <a href="https://gabriel-roth.github.io/nysthi-docs">documentation made by testing the modules</a>. “Unknown” means the sources didn’t settle it. Modules that match your filters except for something unknown are listed last, as “possible”. Some entries have more detail than others. The entries were compiled with AI help and may contain mistakes.</p>
+<p>Included are modules that make their own series of voltages, gates or triggers. Left out are plain clocks, clock dividers, switches and quantizers, add-ons that only work with another module, and synth voices whose built-in sequencer has no output for other modules.</p>
 <p>Jack names mostly come from the modules themselves, shortened in places.</p>
-<p id="pop"><strong>Popularity is an opinion, not a fact.</strong> It is a rough guess at how much a module gets used, not how good it is. “Used by” counts real patches: we looked inside patches that 353 people have posted on <a href="https://patchstorage.com/platform/vcv-rack/">Patchstorage</a> since Rack 2 came out, mostly one patch per person, and leave out anyone who hasn’t posted since the module was released. The score from 1 to 5 combines that count with a little credit for downloads and the plugin’s number of subscribers in the VCV Library, compared with plugins of a similar age. When no patch we looked at uses a module, the score mostly comes from its plugin. Building blocks that suit many patches do better than large, specialized sequencers.</p>
+<p id="pop"><strong>Popularity is an opinion, not a fact.</strong> It is a rough guess at how much a module gets used, not how good it is. “Used by” counts real patches: we looked inside patches that 353 people have posted on <a href="https://patchstorage.com/platform/vcv-rack/">Patchstorage</a> since Rack 2 came out, mostly one patch per person, and leave out anyone who hasn’t posted since the module was released. The score from 1 to 5 combines that count with a little credit for downloads and the plugin’s number of subscribers in the VCV Library, compared with plugins of a similar age. When no patch we looked at uses a module, the score mostly comes from its plugin. The Library shows no subscriber numbers for paid plugins, so those are treated as average. Building blocks that suit many patches do better than large, specialized sequencers.</p>
 <p>The address bar keeps your filters, so you can copy it to share a search. The facts are also in a <a href="sequencers.csv">spreadsheet file</a>, and everything else is <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a> under the MIT license. Requested in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">VCV Community forum</a>. This is not an official VCV project. The panel pictures come from the VCV Library, and the designs belong to their makers.</p>
 </footer>
 <script id="data" type="application/json">__DATA__</script>
@@ -99,7 +100,7 @@ fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/µ/g,'u').toL
 G={user:'You decide the notes',partial:'Shared control',computer:'The module decides'},
 Q={always:'Always quantized',optional:'Quantized or unquantized',never:'Unquantized',none:'No CV output'},
 P={none:'No',step:'Per step',global:'Yes, but not per step'},
-B={use:'',plugin:' (mostly based on its plugin)',new:' (too new to tell)'},
+B={none:' (little to go on: the Library shows no numbers for paid plugins)',use:'',plugin:' (mostly based on its plugin)',new:' (too new to tell)'},
 R={fixed:'Repeats exactly',optional:'Can repeat exactly or vary',never:'Does not repeat'},
 F=[['ratchet','Ratcheting','Several triggers within one step',m=>m.ratchet],
 ['len','Steps of different lengths','By step length, repeats or ties',m=>m.step_length],
@@ -112,45 +113,49 @@ F=[['ratchet','Ratcheting','Several triggers within one step',m=>m.ratchet],
 ['pat','Several stored patterns','',m=>m.patterns===null?null:m.patterns>1],
 ['song','Song mode','Chains patterns into a song',m=>m.song],
 ['clk','Its own clock','Runs without a clock module',m=>m.internal_clock],
-['rep','Can repeat exactly','',m=>m.repeat!='never']],
+['rep','Can repeat exactly','',m=>m.repeat===null?null:m.repeat!='never']],
 L={none:'Not adjustable',choice:'A few choices',global:'One setting for all steps',step:'Per step'},
 V=['Reset','Run','Speed','Swing','Length','Direction','Step select','Rotation','Pattern','Step values','Transpose','Scale','Gate length','Probability','Density','Randomize','Seed','Record'],
 VH={Run:'Start and stop',Speed:'Of its own clock',Length:'Number of steps','Step select':'Jump to a step',Rotation:'Shift the pattern along','Step values':'The voltages of the steps',Density:'How many steps play',Seed:'Same seed, same random result',Record:'Writes notes or gates from outside'},
 E={'End of cycle':'End of cycle',Clock:'Clock',Step:'One output per step'},EH={Clock:'A copy or division of it'},
 id=v=>v.toLowerCase().replace(/ /g,'-'),
 box=(n,v,l,h)=>`<label class="c"><input type="checkbox" name="${n}" value="${v}" id="${n}-${v}"><span>${l}${h?`<small>${h}</small>`:''}</span></label>`,
-yn=v=>v===null?'Unknown':v?'Yes':'No';
+yn=v=>v===null?'Unknown':v?'Yes':'No',
+label=p=>{const b=D.plugins[p].brand;return Object.values(D.plugins).filter(q=>q.brand==b).length>1?`${b} (${p})`:b};
 $('feats').innerHTML=F.map(([k,l,h])=>box('x',k,l,h)).join('');
 $('volts').innerHTML=V.map(v=>box('v',id(v),v,VH[v])).join('');
 $('extra').innerHTML=Object.keys(E).map(v=>box('e',id(v),E[v],EH[v])).join('');
-$('p').insertAdjacentHTML('beforeend',[...new Set(D.modules.map(m=>m.plugin))].sort((a,b)=>D.plugins[a].brand.localeCompare(D.plugins[b].brand)).map(p=>`<option value="${esc(p)}">${esc(D.plugins[p].brand)}</option>`).join(''));
+$('p').insertAdjacentHTML('beforeend',[...new Set(D.modules.map(m=>m.plugin))].sort((a,b)=>label(a).localeCompare(label(b))).map(p=>`<option value="${esc(p)}">${esc(label(p))}</option>`).join(''));
 const brand=m=>D.plugins[m.plugin].brand,
 note=(a,b)=>b?`${a}. ${b}`:a,
-sources=m=>{const p=D.plugins[m.plugin];return m.docs?`<a href="https://github.com/gabriel-roth/nysthi-docs/blob/HEAD/modules/${m.docs}.md">tested documentation</a>`:m.files.map(f=>`<a href="${p.repo}/${p.repo.includes('gitlab')?'-/':''}blob/${p.commit}/${f}">${esc(f.split('/').pop())}</a>`).join(', ')+` (version ${esc(p.checked_version)}${p.checked_version!=p.library_version?`; the Library had ${esc(p.library_version)}`:''})`},
+some=(m,k)=>m[k].join(', ')+(m[k].length&&m.incomplete&&m.incomplete.includes(k)?', and maybe more':''),
+sources=m=>{const p=D.plugins[m.plugin];return !m.docs&&!m.files?'':'Checked against: '+(m.docs?`<a href="https://github.com/gabriel-roth/nysthi-docs/blob/HEAD/modules/${m.docs}.md">tested documentation</a>`:m.files.map(f=>`<a href="${p.repo}/${p.repo.includes('gitlab')?'-/':''}blob/${p.commit}/${f}">${esc(f.split('/').pop())}</a>`).join(', ')+` (version ${esc(p.checked_version)}${p.checked_version!=p.library_version?`; the Library had ${esc(p.library_version)}`:''})`)+'.'},
 shot=m=>{const[w,h]=m.picture;return `<a class="shot" href="https://library.vcvrack.com/screenshots/400/${m.plugin}/${m.slug}.webp"><img src="screenshots/${m.plugin}/${m.slug}.webp" width="${Math.round(w/2)}" height="${Math.round(h/2)}" loading="lazy" alt="Panel of ${esc(m.name)}; open a larger picture"></a>`},
-card=(m,un)=>`<article><div class="pic">${shot(m)}${m.steps?`<div class="lamps" aria-hidden="true">${'<i></i>'.repeat(Math.min(m.steps,128))}</div><p><b>${m.steps.toLocaleString('en')} steps</b>${m.steps_note?'<br>'+esc(m.steps_note):''}</p>`:`<div class="free" aria-hidden="true"></div><p><b>No fixed steps</b><br>${esc(m.steps_note||(m.length?'':'A new result on each clock'))}</p>`}</div>
+card=(m,un)=>`<article><div class="pic">${shot(m)}${m.steps?`<div class="lamps" aria-hidden="true">${'<i></i>'.repeat(Math.min(m.steps,128))}</div><p><b>${m.steps.toLocaleString('en')} steps</b>${m.steps_note?'<br>'+esc(m.steps_note):''}</p>`:m.steps_unknown?'<p><b>Steps unknown</b></p>':`<div class="free" aria-hidden="true"></div><p><b>No fixed steps</b>${m.steps_note?'<br>'+esc(m.steps_note):''}</p>`}</div>
 <div><h3>${esc(m.name)} <span>${esc(brand(m))}</span></h3><p class="g">${m.groups.map(g=>G[g]).join(' / ')}</p><p class="sum">${esc(m.summary)}</p>
-<ul class="tags">${[m.cv=='none'?'':m.cv=='never'?'Unquantized CV':m.cv=='always'?'Quantized CV':'CV, quantized or not',m.gates&&'Gates or triggers',m.channels+(m.channels>1?' channels':' channel'),m.width+' HP wide',m.ratchet&&'Ratcheting',m.probability=='step'&&'Per-step probability',m.poly&&'Polyphonic',m.accent&&'Accents',m.song&&'Song mode'].filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul>
+<ul class="tags">${[!m.cv||m.cv=='none'?'':m.cv=='never'?'Unquantized CV':m.cv=='always'?'Quantized CV':'CV, quantized or not',m.gates&&'Gates or triggers',m.channels&&m.channels+(m.channels>1?' channels':' channel'),m.width+' HP wide',m.ratchet&&'Ratcheting',m.probability=='step'&&'Per-step probability',m.poly&&'Polyphonic',m.accent&&'Accents',m.song&&'Song mode'].filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul>
 <p class="pop">Used by <b>${m.used_by} of ${m.used_of}</b> Patchstorage authors sampled<br><a href="#pop" data-pop>Popularity, an opinion</a>:<span class="meter" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i${i<=m.popularity?' class="on"':''}></i>`).join('')}</span>${m.popularity} of 5${B[m.popularity_basis]}</p>
 ${un.length?`<p class="q">Not known: ${un.join(', ').toLowerCase()}</p>`:''}
-<details><summary>All details</summary><dl>${[['CV output',note(Q[m.cv],m.cv_note)],['Gates or triggers',note(yn(m.gates),m.gates_note)],['Voltage range',m.range],['Sequence length',m.length&&note(m.length,m.length_note)],['Channels',note(m.channels,m.channels_note)],['Polyphonic output',note(yn(m.poly),m.poly_note)],['Repetition',R[m.repeat]],['Play order',m.directions.join(', ')],['Ratcheting',note(yn(m.ratchet),m.ratchet_note)],['Different step lengths',note(yn(m.step_length),m.step_length_note)],['Gate length',note(L[m.gate_length],m.gate_length_note)],['Accents or velocity',note(yn(m.accent),m.accent_note)],['Probability',note(P[m.probability],m.probability_note)],['Slide or smoothing',note(yn(m.slide),m.slide_note)],['Stored patterns',note(m.patterns===null?'Unknown':m.patterns,m.patterns_note)],['Song mode',note(yn(m.song),m.song_note)],['Own clock',note(yn(m.internal_clock),m.internal_clock_note)],['Voltage control of',m.voltage_control.join(', ')||'Nothing in the filter list'],['Input jacks',m.inputs.join(', ')||'None'],['Output jacks',m.outputs.join(', ')||'None'],['Right-click menu',m.menu&&(m.menu.join('; ')||'No settings of its own')],['Panel width',note(m.width+' HP',m.width_note)]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
-<ul>${m.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="src"><a href="https://library.vcvrack.com/${m.plugin}/${m.slug}">See it in the VCV Library</a>. ${m.manual?`<a href="${esc(m.manual)}">Read the manual</a>. `:''}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(`VCV Rack ${brand(m)} ${m.name}`)}">Search YouTube for videos</a>. Checked against: ${sources(m)}.</p></details></div></article>`,
+<details><summary>All details</summary><dl>${[['CV output',note(Q[m.cv]||'Unknown',m.cv_note)],['Gates or triggers',note(yn(m.gates),m.gates_note)],['Voltage range',m.range],['Sequence length',m.length&&note(m.length,m.length_note)],['Channels',note(m.channels||'Unknown',m.channels_note)],['Polyphonic output',note(yn(m.poly),m.poly_note)],['Repetition',R[m.repeat]||'Unknown'],['Play order',some(m,'directions')],['Ratcheting',note(yn(m.ratchet),m.ratchet_note)],['Different step lengths',note(yn(m.step_length),m.step_length_note)],['Gate length',note(L[m.gate_length]||'Unknown',m.gate_length_note)],['Accents or velocity',note(yn(m.accent),m.accent_note)],['Probability',note(P[m.probability]||'Unknown',m.probability_note)],['Slide or smoothing',note(yn(m.slide),m.slide_note)],['Stored patterns',note(m.patterns===null?'Unknown':m.patterns,m.patterns_note)],['Song mode',note(yn(m.song),m.song_note)],['Own clock',note(yn(m.internal_clock),m.internal_clock_note)],['Voltage control of',some(m,'voltage_control')||(m.incomplete&&m.incomplete.includes('voltage_control')?'Unknown':'Nothing in the filter list')],['Input jacks',m.inputs&&(m.inputs.join(', ')||'None')],['Output jacks',m.outputs&&(m.outputs.join(', ')||'None')],['Right-click menu',m.menu&&(m.menu.join('; ')||'No settings of its own')],['Panel width',note(m.width+' HP',m.width_note)]].filter(r=>r[1]).reduce((a,r)=>{r[1]=='Unknown'?a[a.length-1][1].push(r[0]):a.splice(-1,0,r);return a},[['Not known',[]]]).map(r=>r[1].pop?[r[0],r[1].join(', ')]:r).filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+<ul>${m.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="src"><a href="https://library.vcvrack.com/${m.plugin}/${m.slug}">See it in the VCV Library</a>. ${m.manual?`<a href="${esc(m.manual)}">Read the manual</a>. `:''}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(`VCV Rack ${brand(m)} ${m.name}`)}">Search YouTube for videos</a>. ${sources(m)||'Its source code isn’t public, so the facts come from its documentation, Library page and panel.'}</p></details></div></article>`,
 val=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value),
 draw=()=>{const g=val('g'),o=val('o'),x=val('x'),v=val('v'),e=val('e'),z=+$('w').value,s=+$('s').value,c=+$('c').value,p=$('p').value,w=fold($('t').value).split(/\s+/).filter(Boolean),k=$('sort').value,hit=[];
 for(const m of D.modules){const un=[];
 if(g.length&&!g.some(v=>m.groups.includes(v)))continue;
-if(o.includes('q')&&!['always','optional'].includes(m.cv)||o.includes('u')&&!['never','optional'].includes(m.cv)||o.includes('g')&&!m.gates)continue;
-if(!(m.layouts||[[m.steps,m.channels]]).some(l=>(!s||l[0]>=s)&&(!c||l[1]>=c))||p&&m.plugin!=p)continue;
-const h=fold([m.name,m.slug,brand(m),m.plugin,m.summary,...m.notes,...m.directions,...m.voltage_control,...m.extra_outputs,...m.inputs,...m.outputs,...m.menu||[],...Object.keys(m).filter(k=>k.endsWith('_note')).map(k=>m[k])].join(' '));if(!w.every(q=>h.includes(q)))continue;
+if(m.cv!==null&&(o.includes('q')&&!['always','optional'].includes(m.cv)||o.includes('u')&&!['never','optional'].includes(m.cv))||o.includes('g')&&m.gates===false)continue;
+if(m.cv===null&&(o.includes('q')||o.includes('u')))un.push('CV output');if(m.gates===null&&o.includes('g'))un.push('Gates');
+if(!(m.layouts||[[m.steps_unknown?1/0:m.steps,m.channels||1/0]]).some(l=>(!s||l[0]>=s)&&(!c||l[1]>=c))||p&&m.plugin!=p)continue;
+if(s&&m.steps_unknown)un.push('Steps');if(c&&!m.channels)un.push('Channels');
+const h=fold([m.name,m.slug,brand(m),m.plugin,m.summary,...m.notes,...m.directions,...m.voltage_control,...m.extra_outputs,...m.inputs||[],...m.outputs||[],...m.menu||[],...Object.keys(m).filter(k=>k.endsWith('_note')).map(k=>m[k])].join(' '));if(!w.every(q=>h.includes(q)))continue;
 if(F.some(([id,l,,t])=>{if(!x.includes(id))return false;const v=t(m);if(v===null)un.push(l);return v===false||v===undefined}))continue;
-if(!v.every(q=>m.voltage_control.some(c=>id(c)==q))||!e.every(q=>m.extra_outputs.some(c=>id(c)==q)))continue;
+if([[v,'voltage_control','Voltage control'],[e,'extra_outputs','Extra outputs']].some(([q,k,l])=>{const no=q.some(z=>!m[k].some(c=>id(c)==z));if(!no)return false;if(!m.incomplete||!m.incomplete.includes(k))return true;un.push(l);return false}))continue;
 if(z&&m.width>z)continue;
 hit.push([m,un])}
-const by={name:()=>0,steps:(a,b)=>(b.steps||0)-(a.steps||0),channels:(a,b)=>b.channels-a.channels,width:(a,b)=>a.width-b.width,popularity:(a,b)=>b.popularity_score-a.popularity_score,plugin:(a,b)=>brand(a).localeCompare(brand(b))}[k];
+const by={name:()=>0,steps:(a,b)=>(b.steps||0)-(a.steps||0),channels:(a,b)=>(b.channels||0)-(a.channels||0),width:(a,b)=>a.width-b.width,popularity:(a,b)=>b.popularity_score-a.popularity_score,plugin:(a,b)=>brand(a).localeCompare(brand(b))}[k];
 hit.sort((a,b)=>a[1].length-b[1].length||by(a[0],b[0])||fold(a[0].name).localeCompare(fold(b[0].name)));
 const sure=hit.filter(h=>!h[1].length).length,may=hit.length-sure;
 $('n').textContent=`${sure} of ${D.modules.length} modules`+(may?`, plus ${may} possible`:'');
-$('list').innerHTML=hit.map(h=>card(...h)).join('')||'<p class="empty">No module in this trial matches all of these. Try removing a filter.</p>';
+$('list').innerHTML=hit.map(h=>card(...h)).join('')||'<p class="empty">No module matches all of these. Try removing a filter.</p>';
 const u=new URLSearchParams;for(const[n,a]of[['g',g],['o',o],['x',x],['v',v],['e',e]])if(a.length)u.set(n,a.join('.'));for(const i of['s','c','p','w','t'])if($(i).value)u.set(i,$(i).value);if(k!='name')u.set('sort',k);
 try{history.replaceState(null,'','#'+u)}catch(e){}},
 load=()=>{const u=new URLSearchParams(location.hash.slice(1));for(const n of['g','o','x','v','e']){const v=(u.get(n)||'').split('.');document.querySelectorAll(`[name=${n}]`).forEach(e=>e.checked=v.includes(e.value))}for(const i of['s','c','p','w','t'])$(i).value=u.get(i)||'';if(u.get('v'))$('dv').open=true;if(u.get('e'))$('de').open=true;$('sort').value=u.get('sort')||'name';if(!$('sort').value)$('sort').value='name';draw()};
