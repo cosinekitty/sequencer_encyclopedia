@@ -12,7 +12,7 @@ CHOICES = {
     "probability": {"none", "step", "global"},
     "repeat": {"fixed", "optional", "never"},
     "gate_length": {"none", "choice", "global", "step"},
-    "popularity_basis": {"use", "plugin", "new", "none"},
+    "usage_basis": {"use", "plugin", "new", "none"},
 }
 FLAGS = ["gates", "poly", "ratchet", "step_length", "slide", "accent", "song", "internal_clock"]
 LISTS = {
@@ -27,7 +27,7 @@ COLUMNS = [
     "plugin", "slug", "name", "groups", "summary", "cv", "gates", "steps", "length", "channels",
     "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock",
     "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "menu", "width",
-    "used_by", "used_of", "popularity", "popularity_basis", "notes", "manual",
+    "used_by", "used_of", "usage", "usage_basis", "notes", "manual",
 ]
 
 
@@ -47,7 +47,7 @@ def check(data):
         assert m["plugin"] in data["plugins"], f"{key}: unknown plugin"
         assert m["groups"] and set(m["groups"]) <= GROUPS, f"{key}: groups"
         for field, allowed in CHOICES.items():
-            assert m[field] in allowed or m[field] is None and field != "popularity_basis", f"{key}: {field}"
+            assert m[field] in allowed or m[field] is None and field != "usage_basis", f"{key}: {field}"
         for field in FLAGS:
             assert m[field] in (True, False, None), f"{key}: {field}"
         assert m["steps"] is None or m["steps"] > 0 and not m.get("steps_unknown"), f"{key}: steps"
@@ -57,7 +57,7 @@ def check(data):
             assert set(m[field]) <= allowed, f"{key}: {field}"
         assert m["width"] > 0, f"{key}: width"
         assert 0 <= m["used_by"] <= m["used_of"], f"{key}: used_by"
-        assert m["popularity"] in range(1, 6) and m["popularity_score"] > 0, f"{key}: popularity"
+        assert m["usage"] in range(1, 6) and m["usage_score"] > 0, f"{key}: usage"
         # "layouts" lists [steps, channels] pairs when a module trades one for the other.
         if "layouts" in m:
             assert max(l[0] for l in m["layouts"]) == m["steps"], f"{key}: layouts"

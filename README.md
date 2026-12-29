@@ -16,7 +16,7 @@ The entries were compiled with AI help, mostly from each module's source code, a
 - `screenshots.py`: fetches any missing panel pictures from the VCV Library into `screenshots/`. Needs Pillow.
 - `build.py`: checks the data, then writes `index.html` and `sequencers.csv`. Run it with `python3 build.py` after any change.
 
-What each field means, including `null` and the popularity fields, is explained on [the data page](https://cosinekitty.github.io/sequencer_encyclopedia/data.html).
+What each field means, including `null` and the usage fields, is explained on [the data page](https://cosinekitty.github.io/sequencer_encyclopedia/data.html).
 
 ## License
 

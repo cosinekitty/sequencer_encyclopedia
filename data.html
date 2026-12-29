@@ -42,14 +42,13 @@ const found = data.modules.filter(m =&gt;
   ['always', 'optional'].includes(m.cv) &amp;&amp;
   m.steps &gt;= 16 &amp;&amp;
   m.voltage_control.includes('Reset'));</code></pre>
-<p>The file changes when modules are added or corrected, and fields may be added or changed too. If you need it to stay the same, copy it or link to a particular commit <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a>. A simpler <a href="sequencers.csv">spreadsheet file</a> has most of the same facts.</p>
+<p>The file changes when modules are added or corrected. The format isn’t stable yet, so fields may still be renamed, added or removed. If you need it to stay the same, copy it or link to a particular commit <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a>. A simpler <a href="sequencers.csv">spreadsheet file</a> has most of the same facts.</p>
 <p>The data is under the <a href="https://github.com/cosinekitty/sequencer_encyclopedia/blob/main/LICENSE">MIT license</a>. That doesn’t cover the panel pictures, whose designs belong to their makers.</p>
 
 <h2>Before you rely on it</h2>
 <ul>
 <li>The entries were compiled with AI help and may contain mistakes.</li>
 <li>In most fields, <code>null</code> means the sources didn’t settle it. Don’t read it as “no”. The exceptions are described below.</li>
-<li>The popularity fields are an opinion, not a fact.</li>
 <li>The NYSTHI entries rely on <a href="https://gabriel-roth.github.io/nysthi-docs">gabe.roth’s NYSTHI documentation</a>. Please credit it too if you use them.</li>
 </ul>
 
@@ -129,15 +128,15 @@ const found = data.modules.filter(m =&gt;
 <div><dt><code>manual</code></dt><dd class="t">text or null</dd><dd>Address of the manual.</dd></div>
 </dl>
 
-<h2>Each module: popularity (an opinion)</h2>
-<p>These fields are a rough guess at how much a module gets used, not how good it is. The <a href="./#pop">main page</a> explains how it’s worked out.</p>
+<h2>Each module: usage</h2>
+<p>These fields estimate how much a module is used. The <a href="./#usage">main page</a> explains the method.</p>
 <dl data-fields="module">
 <div><dt><code>used_by</code></dt><dd class="t">number</dd><dd>How many people in our sample posted a patch on Patchstorage that uses it.</dd></div>
 <div><dt><code>used_of</code></dt><dd class="t">number</dd><dd>How many people in the sample posted since the module came out, so could have used it.</dd></div>
-<div><dt><code>popularity</code></dt><dd class="t">1 to 5</dd><dd>The score shown on the page.</dd></div>
-<div><dt><code>popularity_score</code></dt><dd class="t">number</dd><dd>A finer number, used only for sorting.</dd></div>
-<div><dt><code>popularity_basis</code></dt><dd class="t">text</dd><dd>What the score rests on.
-<ul><li><code>use</code>: patches that use the module</li><li><code>plugin</code>: mostly its plugin, because no patch in the sample uses the module</li><li><code>none</code>: very little, because no patch uses it and the plugin is a paid one, for which the Library shows no subscribers</li><li><code>new</code>: too few people posted after it came out to tell</li></ul></dd></div>
+<div><dt><code>usage</code></dt><dd class="t">1 to 5</dd><dd>The score shown on the page, from least to most used.</dd></div>
+<div><dt><code>usage_score</code></dt><dd class="t">number</dd><dd>A finer number, used only for sorting.</dd></div>
+<div><dt><code>usage_basis</code></dt><dd class="t">text</dd><dd>What the score rests on.
+<ul><li><code>use</code>: patches that use the module</li><li><code>plugin</code>: mostly its plugin, because no patch in the sample uses the module</li><li><code>none</code>: average values, because no patch in the sample uses it and the Library shows no subscriber numbers for its plugin, a paid one</li><li><code>new</code>: fewer than 100 people in the sample posted after it came out, so the count has little effect</li></ul></dd></div>
 </dl>
 
 <h2>Pictures</h2>
