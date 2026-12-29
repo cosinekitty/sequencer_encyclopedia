@@ -26,8 +26,8 @@ input[type=search],input[type=number],select{width:100%;height:44px;font:inherit
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:4px;background:none;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
-.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:12px}
-.bar output{font-size:22px;font-weight:800}.bar label{display:flex;gap:8px;align-items:center}.bar select{width:auto}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:12px;min-height:59px}
+.bar output{font-size:22px;font-weight:800}.bar label[hidden]{display:none}.bar label:not([hidden]){display:flex;gap:8px;align-items:center}.bar select{width:auto}
 article{content-visibility:auto;contain-intrinsic-size:auto 330px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;padding:22px 0;border-bottom:1px solid var(--line)}
 .pic{padding-top:4px}.shot{display:block;width:max-content;max-width:100%;margin-bottom:12px}.shot img{display:block;max-width:100%;height:auto;background:var(--field);border-radius:2px}
 .lamps{display:grid;grid-template-columns:repeat(16,8px);gap:2px}
@@ -81,7 +81,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}f
 </form></details></div>
 <section aria-label="Results">
 <label class="f" for="t" style="margin-top:0">Search</label><input type="search" id="t" placeholder="Name, plugin, jack or word, such as drum" style="margin-bottom:18px">
-<div class="bar"><output id="n" aria-live="polite"></output><label for="sort">Sort by <select id="sort"><option value="name">Name</option><option value="steps">Most steps</option><option value="channels">Most channels</option><option value="width">Narrowest panel</option><option value="usage">Usage</option><option value="plugin">Plugin</option></select></label></div>
+<div class="bar"><output id="n" aria-live="polite"></output><label for="sort" id="sorter">Sort by <select id="sort"><option value="name">Name</option><option value="steps">Most steps</option><option value="channels">Most channels</option><option value="width">Narrowest panel</option><option value="usage">Usage</option><option value="plugin">Plugin</option></select></label></div>
 <div id="list"></div>
 </section>
 </main>
@@ -159,6 +159,7 @@ const by={name:()=>0,steps:(a,b)=>(b.steps||0)-(a.steps||0),channels:(a,b)=>(b.c
 hit.sort((a,b)=>a[1].length-b[1].length||by(a[0],b[0])||fold(a[0].name).localeCompare(fold(b[0].name)));
 const sure=hit.filter(h=>!h[1].length).length,may=hit.length-sure;
 $('n').textContent=`${sure} of ${D.modules.length} modules`+(may?`, plus ${may} possible`:'');
+$('sorter').hidden=hit.length<2;
 $('list').innerHTML=hit.map(h=>card(...h)).join('')||'<p class="empty">No module matches all of these. Try removing a filter.</p>';
 const u=new URLSearchParams;for(const[n,a]of[['g',g],['o',o],['x',x],['v',v],['e',e]])if(a.length)u.set(n,a.join('.'));for(const i of['s','c','p','w','t'])if($(i).value)u.set(i,$(i).value);if(k!='name')u.set('sort',k);if(pick)u.set('pick',pick);
 try{history.replaceState(null,'','#'+u)}catch(e){}},
