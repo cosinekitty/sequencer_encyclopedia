@@ -1,0 +1,77 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://cosinekitty.github.io/sequencer_encyclopedia/data/modules.schema.json",
+ "title": "Sequencer Encyclopedia data, version 1",
+ "description": "The format of modules.json. What each field means, and what may change within version 1, is explained at https://cosinekitty.github.io/sequencer_encyclopedia/data.html",
+ "type": "object",
+ "required": ["schema_version", "checked", "plugins", "modules"],
+ "properties": {
+  "schema_version": {"const": 1},
+  "checked": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+  "plugins": {"type": "object", "additionalProperties": {"$ref": "#/$defs/plugin"}},
+  "modules": {"type": "array", "items": {"$ref": "#/$defs/module"}}
+ },
+ "$defs": {
+  "plugin": {
+   "type": "object",
+   "required": ["brand", "library_version", "checked_version", "repo", "commit"],
+   "properties": {
+    "brand": {"type": "string", "minLength": 1},
+    "library_version": {"type": "string", "minLength": 1},
+    "checked_version": {"type": ["string", "null"], "minLength": 1},
+    "repo": {"type": ["string", "null"], "pattern": "^https?://[^\\s\"<>]+$"},
+    "commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"}
+   }
+  },
+  "module": {
+   "type": "object",
+   "required": ["plugin", "slug", "name", "groups", "summary", "cv", "gates", "range", "steps", "length", "channels", "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock", "phasor_in", "phasor_out", "repeat", "directions", "voltage_control", "extra_outputs", "incomplete", "inputs", "outputs", "menu", "notes", "width", "files", "manual", "used_by", "used_of", "usage", "usage_score", "usage_basis"],
+   "properties": {
+    "plugin": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+    "slug": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+    "name": {"type": "string", "minLength": 1},
+    "groups": {"type": "array", "uniqueItems": true, "items": {"enum": ["user", "partial", "computer"]}, "minItems": 1},
+    "summary": {"type": "string", "minLength": 1},
+    "cv": {"enum": ["always", "optional", "never", "none", null]},
+    "gates": {"type": ["boolean", "null"]},
+    "range": {"type": ["string", "null"], "minLength": 1},
+    "steps": {"type": ["integer", "null"], "minimum": 1},
+    "steps_unknown": {"const": true},
+    "layouts": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}}},
+    "length": {"type": ["string", "null"], "minLength": 1},
+    "channels": {"type": ["integer", "null"], "minimum": 1},
+    "poly": {"type": ["boolean", "null"]},
+    "ratchet": {"type": ["boolean", "null"]},
+    "step_length": {"type": ["boolean", "null"]},
+    "gate_length": {"enum": ["none", "choice", "global", "step", null]},
+    "accent": {"type": ["boolean", "null"]},
+    "probability": {"enum": ["none", "step", "global", null]},
+    "slide": {"type": ["boolean", "null"]},
+    "patterns": {"type": ["integer", "null"], "minimum": 1},
+    "song": {"type": ["boolean", "null"]},
+    "internal_clock": {"type": ["boolean", "null"]},
+    "phasor_in": {"type": ["boolean", "null"]},
+    "phasor_out": {"type": ["boolean", "null"]},
+    "repeat": {"enum": ["fixed", "optional", "never", null]},
+    "directions": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "voltage_control": {"type": "array", "uniqueItems": true, "items": {"enum": ["Reset", "Run", "Speed", "Swing", "Length", "Direction", "Step select", "Rotation", "Pattern", "Step values", "Transpose", "Scale", "Gate length", "Probability", "Density", "Randomize", "Seed", "Record"]}},
+    "extra_outputs": {"type": "array", "uniqueItems": true, "items": {"enum": ["End of cycle", "Clock", "Step"]}},
+    "incomplete": {"type": "array", "uniqueItems": true, "items": {"enum": ["voltage_control", "extra_outputs", "directions"]}},
+    "inputs": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}},
+    "outputs": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}},
+    "menu": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}},
+    "notes": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "width": {"type": "integer", "minimum": 1},
+    "files": {"type": "array", "items": {"type": "string", "pattern": "^[^\"'<>&?#%\\\\]+$"}},
+    "docs": {"type": "string", "pattern": "^[\\w./ -]+$"},
+    "manual": {"type": ["string", "null"], "pattern": "^https?://[^\\s\"<>]+$"},
+    "used_by": {"type": "integer", "minimum": 0},
+    "used_of": {"type": "integer", "minimum": 0},
+    "usage": {"type": "integer", "minimum": 1, "maximum": 5},
+    "usage_score": {"type": "number", "minimum": 0},
+    "usage_basis": {"enum": ["use", "plugin", "new", "none"]}
+   },
+   "patternProperties": {"_note$": {"type": "string", "minLength": 1}}
+  }
+ }
+}

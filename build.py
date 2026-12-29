@@ -6,23 +6,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-GROUPS = {"user", "partial", "computer"}
-CHOICES = {
-    "cv": {"always", "optional", "never", "none"},
-    "probability": {"none", "step", "global"},
-    "repeat": {"fixed", "optional", "never"},
-    "gate_length": {"none", "choice", "global", "step"},
-    "usage_basis": {"use", "plugin", "new", "none"},
-}
-FLAGS = ["gates", "poly", "ratchet", "step_length", "slide", "accent", "song", "internal_clock", "phasor_in", "phasor_out"]
-LISTS = {
-    "voltage_control": {
-        "Reset", "Run", "Speed", "Swing", "Length", "Direction", "Step select", "Rotation", "Pattern",
-        "Step values", "Transpose", "Scale", "Gate length", "Probability", "Density", "Randomize", "Seed",
-        "Record",
-    },
-    "extra_outputs": {"End of cycle", "Clock", "Step"},
-}
+SCHEMA = json.loads((ROOT / "data/modules.schema.json").read_text(encoding="utf-8"))
+FIELDS = SCHEMA["$defs"]["module"]["properties"]
 COLUMNS = [
     "plugin", "slug", "name", "groups", "summary", "cv", "gates", "steps", "length", "channels",
     "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock", "phasor_in", "phasor_out",
@@ -38,45 +23,100 @@ def picture_size(path):
     return [int.from_bytes(head[i:i + 2], "little") & 0x3FFF for i in (26, 28)]
 
 
+def validate(value, rule, where="data"):
+    """Check a value against the parts of JSON Schema that modules.schema.json uses."""
+    if "$ref" in rule:
+        rule = SCHEMA["$defs"][rule["$ref"].rsplit("/", 1)[1]]
+    unsupported = set(rule) - {
+        "$schema", "$id", "$defs", "title", "description", "type", "const", "enum", "pattern", "minLength",
+        "minimum", "maximum", "minItems", "maxItems", "uniqueItems", "items", "required", "properties",
+        "patternProperties", "additionalProperties",
+    }
+    assert not unsupported, f"build.py can't check these schema keywords: {unsupported}"
+    kind = {
+        type(None): "null", bool: "boolean", int: "integer", float: "number", str: "string", list: "array", dict: "object",
+    }[type(value)]
+    types = rule.get("type", kind)
+    types = [types] if isinstance(types, str) else types
+    assert kind in types or kind == "integer" and "number" in types, f"{where}: {value!r} should be {' or '.join(types)}"
+    if "const" in rule:
+        assert value == rule["const"] and type(value) is type(rule["const"]), f"{where}: {value!r}"
+    if "enum" in rule:
+        assert value in rule["enum"], f"{where}: {value!r} is not one of {rule['enum']}"
+    if kind == "string":
+        assert len(value) >= rule.get("minLength", 0), f"{where}: empty text"
+        assert re.search(rule.get("pattern", ""), value), f"{where}: {value!r} has the wrong form"
+    elif kind in ("integer", "number"):
+        assert rule.get("minimum", value) <= value <= rule.get("maximum", value), f"{where}: {value} is out of range"
+    elif kind == "array":
+        assert rule.get("minItems", 0) <= len(value) <= rule.get("maxItems", len(value)), f"{where}: wrong number of items"
+        assert not rule.get("uniqueItems") or len(set(value)) == len(value), f"{where}: repeated item"
+        for i, item in enumerate(value):
+            validate(item, rule.get("items", {}), f"{where}[{i}]")
+    elif kind == "object":
+        missing = set(rule.get("required", [])) - set(value)
+        assert not missing, f"{where}: missing {sorted(missing)}"
+        for key, item in value.items():
+            rules = [r for p, r in rule.get("patternProperties", {}).items() if re.search(p, key)]
+            if key in rule.get("properties", {}):
+                rules.append(rule["properties"][key])
+            # The published schema lets readers meet fields added later. Here, an unknown field is a mistake.
+            rules = rules or [rule["additionalProperties"]] if "additionalProperties" in rule else rules
+            assert rules, f"{where}: unknown field {key}"
+            for r in rules:
+                validate(item, r, f"{where}.{key}")
+
+
+def check_module(m):
+    """Check one module against the schema, then the rules a schema can't express."""
+    key = f"{m.get('plugin')}/{m.get('slug')}"
+    validate(m, SCHEMA["$defs"]["module"], key)
+    for field in m:
+        assert not field.endswith("_note") or field[:-5] in FIELDS, f"{key}: {field} belongs to no field"
+    assert not (m["steps"] and "steps_unknown" in m), f"{key}: steps"
+    assert m["used_by"] <= m["used_of"], f"{key}: used_by"
+    # "layouts" lists [steps, channels] pairs when a module trades one for the other.
+    if "layouts" in m:
+        assert max(l[0] for l in m["layouts"]) == m["steps"], f"{key}: layouts"
+        assert max(l[1] for l in m["layouts"]) == m["channels"], f"{key}: layouts"
+
+
 def check(data):
     seen = set()
+    validate({**data, "modules": []}, SCHEMA)
     for m in data["modules"]:
+        check_module(m)
         key = (m["plugin"], m["slug"])
         assert key not in seen, f"{key}: duplicate"
         seen.add(key)
         assert m["plugin"] in data["plugins"], f"{key}: unknown plugin"
-        assert m["groups"] and set(m["groups"]) <= GROUPS, f"{key}: groups"
-        for field, allowed in CHOICES.items():
-            assert m[field] in allowed or m[field] is None and field != "usage_basis", f"{key}: {field}"
-        for field in FLAGS:
-            assert m[field] in (True, False, None), f"{key}: {field}"
-        assert m["steps"] is None or m["steps"] > 0 and not m.get("steps_unknown"), f"{key}: steps"
-        assert m["channels"] is None or m["channels"] > 0, f"{key}: channels"
-        assert m["patterns"] is None or m["patterns"] > 0, f"{key}: patterns"
-        for field, allowed in LISTS.items():
-            assert set(m[field]) <= allowed, f"{key}: {field}"
-        assert m["width"] > 0, f"{key}: width"
-        assert 0 <= m["used_by"] <= m["used_of"], f"{key}: used_by"
-        assert m["usage"] in range(1, 6) and m["usage_score"] > 0, f"{key}: usage"
-        # "layouts" lists [steps, channels] pairs when a module trades one for the other.
-        if "layouts" in m:
-            assert max(l[0] for l in m["layouts"]) == m["steps"], f"{key}: layouts"
-            assert max(l[1] for l in m["layouts"]) == m["channels"], f"{key}: layouts"
-        assert not m.get("files") or data["plugins"][m["plugin"]].get("commit"), f"{key}: no commit"
-        assert m["notes"] is not None, f"{key}: notes"
-        assert all(c in m for c in COLUMNS), f"{key}: missing field"
+        assert not m["files"] or data["plugins"][m["plugin"]]["commit"], f"{key}: no commit"
 
 
-def check_docs(data):
-    """data.html must explain every field and every fixed value in the data."""
+def check_docs():
+    """data.html must explain every field and every fixed value in the schema."""
     page = (ROOT / "data.html").read_text(encoding="utf-8")
     words = set(re.findall(r"<code>([^<]+)</code>", page))
-    used = set(data)
-    for entry in [*data["plugins"].values(), *data["modules"]]:
-        used |= {k for k in entry if not k.endswith("_note")}
-    for values in [GROUPS, *CHOICES.values(), *LISTS.values()]:
-        used |= values
+    used = set(SCHEMA["properties"])
+    for part in SCHEMA["$defs"].values():
+        for field, rule in part["properties"].items():
+            used |= {field, *rule.get("enum", []), *rule.get("items", {}).get("enum", [])} - {None}
     assert used <= words, f"data.html doesn't explain: {sorted(used - words)}"
+
+
+def dump(data):
+    """The text of modules.json: one line per plugin and per field, in the schema's order, so changes are easy to see."""
+    def line(value):
+        return json.dumps(value, ensure_ascii=False)
+
+    def module(m):
+        order = {f: i for i, f in enumerate(FIELDS)}
+        keys = sorted(m, key=lambda k: (order[k.removesuffix("_note")], k.endswith("_note")))
+        return "  {" + ",\n   ".join(f"{line(k)}: {line(m[k])}" for k in keys) + "}"
+
+    top = "".join(f" {line(k)}: {line(v)},\n" for k, v in data.items() if k not in ("plugins", "modules"))
+    plugins = ",\n".join(f"  {line(k)}: {line(v)}" for k, v in data["plugins"].items())
+    return "{\n" + top + ' "plugins": {\n' + plugins + '\n },\n "modules": [\n' + ",\n".join(map(module, data["modules"])) + "\n ]\n}\n"
 
 
 def cell(value):
@@ -92,7 +132,7 @@ def cell(value):
 def main():
     data = json.loads((ROOT / "data/modules.json").read_text(encoding="utf-8"))
     check(data)
-    check_docs(data)
+    check_docs()
     for m in data["modules"]:
         m["picture"] = picture_size(ROOT / "screenshots" / m["plugin"] / f"{m['slug']}.webp")
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")

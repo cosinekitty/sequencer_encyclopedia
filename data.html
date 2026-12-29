@@ -42,8 +42,17 @@ const found = data.modules.filter(m =&gt;
   ['always', 'optional'].includes(m.cv) &amp;&amp;
   m.steps &gt;= 16 &amp;&amp;
   m.voltage_control.includes('Reset'));</code></pre>
-<p>The file changes when modules are added or corrected. The format isn’t stable yet, so fields may still be renamed, added or removed. If you need it to stay the same, copy it or link to a particular commit <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a>. A simpler <a href="sequencers.csv">spreadsheet file</a> has most of the same facts.</p>
+<p>A simpler <a href="sequencers.csv">spreadsheet file</a> has most of the same facts.</p>
 <p>The data is under the <a href="https://github.com/cosinekitty/sequencer_encyclopedia/blob/main/LICENSE">MIT license</a>. That doesn’t cover the panel pictures, whose designs belong to their makers.</p>
+
+<h2>What stays the same</h2>
+<p>The format is stable, so you can write programs that depend on it. This is version 1, as <code>schema_version</code> says. A <a href="data/modules.schema.json">JSON Schema</a> describes it exactly, and the file is checked against it before every update.</p>
+<ul>
+<li>Within version 1, no field is removed or renamed, and none changes its type or meaning.</li>
+<li>New fields may be added, so ignore any you don’t know. <code>voltage_control</code>, <code>extra_outputs</code> and <code>incomplete</code> may also get new values. The other fixed values stay as they are.</li>
+<li>If a change ever has to break these rules, it will be version 2, at a different address.</li>
+<li>The facts themselves change as modules are added, updated and corrected. For a copy that never changes, link to a particular commit <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a>.</li>
+</ul>
 
 <h2>Before you rely on it</h2>
 <ul>
@@ -54,6 +63,7 @@ const found = data.modules.filter(m =&gt;
 
 <h2>The whole file</h2>
 <dl>
+<div><dt><code>schema_version</code></dt><dd class="t">number</dd><dd>The version of this format: 1.</dd></div>
 <div><dt><code>checked</code></dt><dd class="t">text</dd><dd>The date the list was last checked against the VCV Library, as <code>YYYY-MM-DD</code>.</dd></div>
 <div><dt><code>plugins</code></dt><dd class="t">object</dd><dd>The plugins, by their VCV slug.</dd></div>
 <div><dt><code>modules</code></dt><dd class="t">list of objects</dd><dd>The modules.</dd></div>
@@ -63,9 +73,9 @@ const found = data.modules.filter(m =&gt;
 <dl data-fields="plugin">
 <div><dt><code>brand</code></dt><dd class="t">text</dd><dd>The maker’s name as shown in the VCV Library.</dd></div>
 <div><dt><code>library_version</code></dt><dd class="t">text</dd><dd>The version in the VCV Library when it was checked.</dd></div>
-<div><dt><code>checked_version</code></dt><dd class="t">text or null</dd><dd>The version of the source code we read. It can be slightly different from the Library’s. Null or missing if we read no source code.</dd></div>
-<div><dt><code>repo</code></dt><dd class="t">text or null</dd><dd>Address of the public source code. Null or missing if we read none.</dd></div>
-<div><dt><code>commit</code></dt><dd class="t">text or null</dd><dd>The exact commit we read.</dd></div>
+<div><dt><code>checked_version</code></dt><dd class="t">text or null</dd><dd>The version of the source code we read. It can be slightly different from the Library’s. Null if we read no source code.</dd></div>
+<div><dt><code>repo</code></dt><dd class="t">text or null</dd><dd>Address of the public source code. Null if we read none.</dd></div>
+<div><dt><code>commit</code></dt><dd class="t">text or null</dd><dd>The exact commit we read. Null if we read none.</dd></div>
 </dl>
 
 <h2>Each module: what it is</h2>
@@ -120,12 +130,12 @@ const found = data.modules.filter(m =&gt;
 <div><dt><code>voltage_control</code></dt><dd class="t">list</dd><dd>What you can control from its input ports. Any of <code>Reset</code>, <code>Run</code>, <code>Speed</code>, <code>Swing</code>, <code>Length</code>, <code>Direction</code>, <code>Step select</code>, <code>Rotation</code>, <code>Pattern</code>, <code>Step values</code>, <code>Transpose</code>, <code>Scale</code>, <code>Gate length</code>, <code>Probability</code>, <code>Density</code>, <code>Randomize</code>, <code>Seed</code> and <code>Record</code>.</dd></div>
 <div><dt><code>inputs</code>, <code>outputs</code></dt><dd class="t">list of text or null</dd><dd>The names of its ports, mostly the module’s own and shortened in places. Null means we didn’t list them.</dd></div>
 <div><dt><code>menu</code></dt><dd class="t">list of text or null</dd><dd>Useful settings in its right-click menu, in our words. Null means we didn’t list them.</dd></div>
-<div><dt><code>incomplete</code></dt><dd class="t">list, or missing</dd><dd>Names of lists that may lack something: <code>voltage_control</code>, <code>extra_outputs</code> or <code>directions</code>. If a list is named here, something missing from it is unknown, not absent.</dd></div>
+<div><dt><code>incomplete</code></dt><dd class="t">list</dd><dd>Names of lists that may lack something: <code>voltage_control</code>, <code>extra_outputs</code> or <code>directions</code>. If a list is named here, something missing from it is unknown, not absent. Usually empty.</dd></div>
 </dl>
 
 <h2>Each module: where the facts came from</h2>
 <dl data-fields="module">
-<div><dt><code>files</code></dt><dd class="t">list of text, or missing</dd><dd>The files we read in the plugin’s <code>repo</code>, at its <code>commit</code>.</dd></div>
+<div><dt><code>files</code></dt><dd class="t">list of text</dd><dd>The files we read in the plugin’s <code>repo</code>, at its <code>commit</code>. Empty if we read none.</dd></div>
 <div><dt><code>docs</code></dt><dd class="t">text, or missing</dd><dd>For NYSTHI modules, the page we used in <a href="https://github.com/gabriel-roth/nysthi-docs/tree/HEAD/modules">gabe.roth’s documentation</a>, without <code>.md</code>.</dd></div>
 <div><dt><code>manual</code></dt><dd class="t">text or null</dd><dd>Address of the manual.</dd></div>
 </dl>
