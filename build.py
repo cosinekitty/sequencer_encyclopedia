@@ -14,7 +14,7 @@ CHOICES = {
     "gate_length": {"none", "choice", "global", "step"},
     "usage_basis": {"use", "plugin", "new", "none"},
 }
-FLAGS = ["gates", "poly", "ratchet", "step_length", "slide", "accent", "song", "internal_clock"]
+FLAGS = ["gates", "poly", "ratchet", "step_length", "slide", "accent", "song", "internal_clock", "phasor_in", "phasor_out"]
 LISTS = {
     "voltage_control": {
         "Reset", "Run", "Speed", "Swing", "Length", "Direction", "Step select", "Rotation", "Pattern",
@@ -25,7 +25,7 @@ LISTS = {
 }
 COLUMNS = [
     "plugin", "slug", "name", "groups", "summary", "cv", "gates", "steps", "length", "channels",
-    "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock",
+    "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock", "phasor_in", "phasor_out",
     "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "menu", "width",
     "used_by", "used_of", "usage", "usage_basis", "notes", "manual",
 ]

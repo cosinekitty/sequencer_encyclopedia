@@ -102,6 +102,8 @@ const found = data.modules.filter(m =&gt;
 <div><dt><code>patterns</code></dt><dd class="t">number or null</dd><dd>How many patterns it holds.</dd></div>
 <div><dt><code>song</code></dt><dd class="t">true, false or null</dd><dd>It can play its patterns in an order you set.</dd></div>
 <div><dt><code>internal_clock</code></dt><dd class="t">true, false or null</dd><dd>It can run without a clock from another module.</dd></div>
+<div><dt><code>phasor_in</code></dt><dd class="t">true, false or null</dd><dd>A steady ramp (a phasor), usually 0 to 10 V, can play it without a separate clock. The ramp may cover the whole sequence or one step; the remark says so where it matters.</dd></div>
+<div><dt><code>phasor_out</code></dt><dd class="t">true, false or null</dd><dd>It puts out a steady ramp that other modules can follow, instead of jumping from step to step.</dd></div>
 <div><dt><code>ratchet</code></dt><dd class="t">true, false or null</dd><dd>A step can play several quick triggers.</dd></div>
 <div><dt><code>step_length</code></dt><dd class="t">true, false or null</dd><dd>Steps can last different lengths of time, for example by repeating or tying them.</dd></div>
 <div><dt><code>gate_length</code></dt><dd class="t">text or null</dd><dd>What you can set.
@@ -113,10 +115,10 @@ const found = data.modules.filter(m =&gt;
 </dl>
 <p>Many of these fields can have a short remark beside them, in a field with the same name plus <code>_note</code>. For example, <code>channels_note</code> goes with <code>channels</code>. It is missing when there is nothing to add.</p>
 
-<h2>Each module: its controls and jacks</h2>
+<h2>Each module: its controls and ports</h2>
 <dl data-fields="module">
-<div><dt><code>voltage_control</code></dt><dd class="t">list</dd><dd>What you can control from its input jacks. Any of <code>Reset</code>, <code>Run</code>, <code>Speed</code>, <code>Swing</code>, <code>Length</code>, <code>Direction</code>, <code>Step select</code>, <code>Rotation</code>, <code>Pattern</code>, <code>Step values</code>, <code>Transpose</code>, <code>Scale</code>, <code>Gate length</code>, <code>Probability</code>, <code>Density</code>, <code>Randomize</code>, <code>Seed</code> and <code>Record</code>.</dd></div>
-<div><dt><code>inputs</code>, <code>outputs</code></dt><dd class="t">list of text or null</dd><dd>The names of its jacks, mostly the module’s own and shortened in places. Null means we didn’t list them.</dd></div>
+<div><dt><code>voltage_control</code></dt><dd class="t">list</dd><dd>What you can control from its input ports. Any of <code>Reset</code>, <code>Run</code>, <code>Speed</code>, <code>Swing</code>, <code>Length</code>, <code>Direction</code>, <code>Step select</code>, <code>Rotation</code>, <code>Pattern</code>, <code>Step values</code>, <code>Transpose</code>, <code>Scale</code>, <code>Gate length</code>, <code>Probability</code>, <code>Density</code>, <code>Randomize</code>, <code>Seed</code> and <code>Record</code>.</dd></div>
+<div><dt><code>inputs</code>, <code>outputs</code></dt><dd class="t">list of text or null</dd><dd>The names of its ports, mostly the module’s own and shortened in places. Null means we didn’t list them.</dd></div>
 <div><dt><code>menu</code></dt><dd class="t">list of text or null</dd><dd>Useful settings in its right-click menu, in our words. Null means we didn’t list them.</dd></div>
 <div><dt><code>incomplete</code></dt><dd class="t">list, or missing</dd><dd>Names of lists that may lack something: <code>voltage_control</code>, <code>extra_outputs</code> or <code>directions</code>. If a list is named here, something missing from it is unknown, not absent.</dd></div>
 </dl>
