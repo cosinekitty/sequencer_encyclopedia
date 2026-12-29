@@ -49,7 +49,7 @@ details ul:not(.tags){padding-left:20px;margin:12px 0}.src{font-size:14px;color:
 .sub{border-top:1px solid var(--line)}.sub:last-of-type{border-bottom:1px solid var(--line)}#dv{margin-top:12px}.sub>div{padding-bottom:8px}
 .end{position:relative}.up{position:absolute;right:0;top:4px;min-height:36px;padding:0 12px;font-size:14px;color:var(--link);border-color:var(--line)}.up:hover{border-color:currentColor}
 .empty{padding:32px 0;font-size:18px}
-footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}footer .up{top:0}footer .up+.sub{border-top:0}footer p{max-width:75ch;margin:0 0 12px}
+footer{padding-block:0 40px;font-size:15px}.about{background:var(--top);color:#161512;margin:32px calc(-1*max(4vw,16px)) 12px;padding:20px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px}.about h2{font-size:clamp(22px,3.5vw,32px);line-height:1.15;margin:0;font-weight:800;letter-spacing:-.01em;outline:0}footer .up{position:static;flex:none;color:inherit;border-color:currentColor}.about+.sub{border-top:0}footer p{max-width:75ch;margin:0 0 12px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}#more>summary{display:block}}
 @media(max-width:560px){article{grid-template-columns:minmax(0,1fr);gap:12px}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}.pic p{margin-top:6px}}
 </style>
@@ -86,7 +86,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}f
 <div id="list"></div>
 </section>
 </main>
-<footer><div class="end"><button type="button" class="up" data-up title="Back to the top of the page">↑ Top</button>
+<footer><div class="about"><h2 id="about" tabindex="-1">About this encyclopedia</h2><button type="button" class="up" data-up title="Back to the top of the page">↑ Top</button></div>
 <details class="sub" id="facts"><summary>Where the facts come from</summary><div><p>Most facts come from reading each module’s source code, and often its right-click menu. When the code isn’t public, they come from the manual, the VCV Library and the panel itself. The NYSTHI entries rely on <a href="https://gabriel-roth.github.io/nysthi-docs">gabe.roth’s NYSTHI documentation</a>, which was made by testing the modules. “Unknown” means the sources didn’t settle it. Modules that match your filters except for something unknown are listed last, as “possible”. Some entries have more detail than others. The entries were compiled with AI help and may contain mistakes.</p>
 <p>Port names mostly come from the modules themselves, shortened in places.</p></div></details>
 <details class="sub" id="included"><summary>Which modules are included</summary><div><p>Included are modules that make their own series of voltages, gates or triggers. Left out are plain clocks, clock dividers, switches and quantizers, add-ons that only work with another module, and synth voices whose built-in sequencer has no output for other modules.</p></div></details>
@@ -94,7 +94,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;font-size:15px}f
 <details class="sub" id="sharing"><summary>Sharing a search and using the data</summary><div><p>The address bar keeps your filters, so you can copy it to share a search.</p>
 <p>You can use the facts in your own projects: they are in a <a href="data/modules.json">JSON file</a> (<a href="data.html">what each field means</a>) and a simpler <a href="sequencers.csv">spreadsheet file</a>. Everything else is <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a> under the MIT license.</p></div></details>
 <details class="sub" id="credits"><summary>Credits</summary><div><p>Requested in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">VCV Community forum</a>. This is not an official VCV project. The panel pictures come from the VCV Library, and the designs belong to their makers. The NYSTHI entries rely on <a href="https://gabriel-roth.github.io/nysthi-docs">gabe.roth’s NYSTHI documentation</a>.</p></div></details>
-</div></footer>
+</footer>
 <script id="data" type="application/json">__DATA__</script>
 <script>{
 let pick='';
@@ -174,8 +174,9 @@ reveal=i=>{const d=document.querySelector('footer details#'+CSS.escape(i));if(d)
 $('f').addEventListener('input',change);$('t').addEventListener('input',change);$('sort').addEventListener('change',()=>draw());
 $('lucky').addEventListener('click',()=>{draw(true);if($('n').getBoundingClientRect().top>innerHeight/2)$('n').scrollIntoView()});
 $('f').addEventListener('submit',e=>e.preventDefault());$('f').addEventListener('reset',()=>{$('t').value='';setTimeout(change)});addEventListener('hashchange',load);
-$('info').addEventListener('click',()=>{const f=document.querySelector('footer'),go=()=>f.scrollIntoView();go();requestAnimationFrame(go);f.querySelector('summary').focus({preventScroll:true})});
-document.addEventListener('click',e=>{if(e.target.closest('[data-up]')){scrollTo(0,0);$('info').focus({preventScroll:true})}});
+let again=0;
+$('info').addEventListener('click',()=>{const f=document.querySelector('.about'),go=()=>f.scrollIntoView();go();again=requestAnimationFrame(go);$('about').focus({preventScroll:true})});
+document.addEventListener('click',e=>{if(e.target.closest('[data-up]')){cancelAnimationFrame(again);scrollTo(0,0);$('info').focus({preventScroll:true})}});
 $('list').addEventListener('click',e=>{if(e.target.closest('[data-usage]')){e.preventDefault();reveal('usage')}});
 if(innerWidth<=860)$('more').open=false;
 load()}
