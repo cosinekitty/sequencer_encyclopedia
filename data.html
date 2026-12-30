@@ -133,6 +133,13 @@ const found = data.modules.filter(m =&gt;
 <div><dt><code>incomplete</code></dt><dd class="t">list</dd><dd>Names of lists that may lack something: <code>voltage_control</code>, <code>extra_outputs</code> or <code>directions</code>. If a list is named here, something missing from it is unknown, not absent. Usually empty.</dd></div>
 </dl>
 
+<h2>Each module: its dates</h2>
+<p>Both dates come from the VCV Library, as <code>YYYY-MM-DD</code> in UTC. Every module has them, but copies of this file from before 30 December 2026 don’t.</p>
+<dl data-fields="module">
+<div><dt><code>created</code></dt><dd class="t">text</dd><dd>When the module was added to the Library. None is earlier than May 2019, even for plugins that were in the Library before then.</dd></div>
+<div><dt><code>updated</code></dt><dd class="t">text</dd><dd>When the plugin’s current version came out in the Library. It is the same for all modules of a plugin, so the module itself may not have changed. For a new module it can be a day before <code>created</code>.</dd></div>
+</dl>
+
 <h2>Each module: where the facts came from</h2>
 <dl data-fields="module">
 <div><dt><code>files</code></dt><dd class="t">list of text</dd><dd>The files we read in the plugin’s <code>repo</code>, at its <code>commit</code>. Empty if we read none.</dd></div>

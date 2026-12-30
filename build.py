@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check data/modules.json, then write index.html and sequencers.csv from it."""
 import csv
+import datetime
 import json
 import re
 from pathlib import Path
@@ -13,6 +14,7 @@ COLUMNS = [
     "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock", "phasor_in", "phasor_out",
     "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "menu", "width",
     "used_by", "used_of", "usage", "usage_basis", "notes", "manual",
+    "created", "updated",  # new columns go last, so that the others keep their places
 ]
 
 
@@ -73,6 +75,10 @@ def check_module(m):
     validate(m, SCHEMA["$defs"]["module"], key)
     for field in m:
         assert not field.endswith("_note") or field[:-5] in FIELDS, f"{key}: {field} belongs to no field"
+    # Not "required" in the schema, so that copies of the data from before these fields existed still pass it.
+    for field in ("created", "updated"):
+        assert field in m, f"{key}: missing {field}"
+        datetime.date.fromisoformat(m[field])
     assert not (m["steps"] and "steps_unknown" in m), f"{key}: steps"
     assert m["used_by"] <= m["used_of"], f"{key}: used_by"
     # "layouts" lists [steps, channels] pairs when a module trades one for the other.

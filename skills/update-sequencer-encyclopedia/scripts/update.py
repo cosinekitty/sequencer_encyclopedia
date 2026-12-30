@@ -42,7 +42,7 @@ NYSTHI_DOCS = "https://github.com/gabriel-roth/nysthi-docs"
 JOB_SIZE = 12          # modules read in one Claude session, unless one plugin alone has more
 MAX_NEW, MAX_CHANGED = 30, 80   # more than this in one update waits for a person
 SOURCE = (".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".inc", ".ipp", ".rs", ".zig", ".lua", ".js")
-SET_BY_SCRIPT = {"plugin", "slug", "width", "used_by", "used_of", "usage", "usage_score", "usage_basis"}
+SET_BY_SCRIPT = {"plugin", "slug", "width", "used_by", "used_of", "usage", "usage_score", "usage_basis", "created", "updated"}
 WORDING = {
     r"\bjacks?\b": 'say "port"', r"\bCPU\b": "no CPU figures", r"\bfringe\b|\bobscure\b|\blittle[- ](used|known)\b|\b(un)?popular": "don't describe how known or used a module is",
     r"<[a-z/!]": "no HTML", r"https?://": "no addresses in text",
@@ -430,7 +430,7 @@ def merged(item, result, plan, data):
         given = result["entry"]
         assert not SET_BY_SCRIPT & set(given) - {"plugin", "slug"}, f"leave out {sorted(SET_BY_SCRIPT & set(given))}"
         entry = {"name": item["name"], "files": [], "incomplete": [], "notes": [], "manual": None, **given, "plugin": plugin, "slug": slug}
-        entry.update(width=1, used_by=0, used_of=0, usage=1, usage_score=0.0, usage_basis="new")
+        entry.update(width=1, used_by=0, used_of=0, usage=1, usage_score=0.0, usage_basis="new", created="2000-01-01", updated="2000-01-01")
     else:
         assert kind == "changed" and (result.get("set") or result.get("remove")), 'expected "same", or "changed" with "set"'
         given = result.get("set", {})
@@ -525,6 +525,16 @@ def usage(entry, born, page):
     }
 
 
+def library_dates(cache, plugin, slug):
+    """When the module was added to the Library and when its plugin was last updated there, or nothing if it isn't listed."""
+    listed = cache.get(plugin, {})
+    module = listed.get("modules", {}).get(slug)
+    if not module:
+        return {}
+    times = {"created": module["creationTimestamp"], "updated": listed["buildTimestamp"]}
+    return {f: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat() for f, t in times.items()}
+
+
 def apply(args):
     build, screenshots = site_tools()
     plan, data, results, checked, problems = gather()
@@ -561,7 +571,11 @@ def apply(args):
                 wide, high = build.picture_size(path)
                 entry["width"] = round(wide / high * 380 / 15)
                 if mine.get(key(plugin, slug), [{}])[0].get("result") == "new":
-                    born = cache[plugin].get("modules", {}).get(slug, {}).get("creationTimestamp", cache[plugin]["creationTimestamp"])
+                    dates = library_dates(cache, plugin, slug)
+                    if not dates:
+                        raise Stop(f"the Library has no dates for {slug} yet")
+                    entry.update(dates)
+                    born = cache[plugin]["modules"][slug]["creationTimestamp"]
                     entry.update(usage(entry, born, page))
                 build.check_module(entry)
         except (Stop, OSError, KeyError, AssertionError) as problem:
@@ -582,6 +596,10 @@ def apply(args):
         for k, (result, _) in mine.items():
             log[result["result"]].append([k, result.get("reason", "")])
             state["ask"] = [a for a in state["ask"] if a != k] + ([k] if result["result"] == "ask" else [])
+    # The Library's dates can change without a new version. Unfinished plugins keep the date of the version shown.
+    for m in data["modules"]:
+        if m["plugin"] not in late and m["plugin"] not in plan["skipped"]:
+            m.update(library_dates(cache, m["plugin"], m["slug"]))
     if not late:
         state["library_commit"] = plan["library_commit"]
         data["checked"] = datetime.date.today().isoformat()

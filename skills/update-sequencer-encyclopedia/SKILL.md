@@ -5,7 +5,7 @@ description: Bring the Sequencer Encyclopedia website in step with the VCV Libra
 
 # Update the Sequencer Encyclopedia
 
-`scripts/update.py` does everything except the judgement: it compares the VCV Library with the site, downloads the exact source code the Library was built from, fills in usage and panel widths, fetches pictures, checks the format, and publishes. You read the modules.
+`scripts/update.py` does everything except the judgement: it compares the VCV Library with the site, downloads the exact source code the Library was built from, fills in usage, panel widths and the Library's dates, fetches pictures, checks the format, and publishes. You read the modules.
 
 It works in its own copy of the repository, in `~/.cache/sequencer_encyclopedia/update/site`. Never edit the user's working folder for an update.
 

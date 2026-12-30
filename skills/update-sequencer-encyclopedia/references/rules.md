@@ -29,7 +29,7 @@ Write `results.json` in this folder, with one result for each `key` in `work.jso
 
 - For a `new` item: `new`, `left_out` or `ask`. For a `recheck` item: `same`, `changed` or `ask`.
 - `ask` means a person must decide. Use it when it is truly unclear whether a module belongs, not when a fact is unknown.
-- In `entry`, give every field the schema requires except `plugin`, `slug`, `width` and the five usage fields, which are filled in later. `name` can be left out if the one in `work.json` is right.
+- In `entry`, give every field the schema requires except `plugin`, `slug`, `width`, `created`, `updated` and the five usage fields, which are filled in later. `name` can be left out if the one in `work.json` is right.
 - In `set`, give the complete new value of each field that changes, including whole lists.
 - `files` lists the source files you read for the entry, as paths inside `src/<plugin>`. Without source it is `[]`.
 
