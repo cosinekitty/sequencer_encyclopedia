@@ -15,7 +15,7 @@ header,main,footer{padding-inline:max(4vw,16px)}
 header{background:var(--top);color:#161512;padding-block:28px 24px}
 header a{color:inherit}
 h1{font-size:min(clamp(32px,5vw,50px),(100vw - 32px)/12.7);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
-header p{margin:0;max-width:68ch}header p+p{margin-top:8px}header .when{font-size:18px;font-weight:700}
+header p{margin:0;max-width:68ch}header p+p{margin-top:8px}header .when{font-size:18px;font-weight:700;margin-top:12px}
 main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px;padding-block:26px;max-width:1360px}
 .clear{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;max-width:290px}.clear button{padding:0 9px;font-size:15px;flex:1 0 auto}form h2{font-size:16px;margin:20px 0 4px}form>div:first-of-type h2{margin-top:0}
 label.c{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
@@ -57,9 +57,9 @@ footer{padding-block:0 40px;font-size:15px}.about{background:var(--top);color:#1
 <body>
 <header>
 <h1>Sequencer Encyclopedia</h1>
-<p class="when">Updated: <time datetime="2026-12-30T10:33:30Z">Wed, 30 Dec 2026, 10:33 UTC</time></p>
 <p>Find VCV Rack modules that generate a series of voltages, gates or triggers, whether or not they are tagged as sequencers.</p>
 <p>It covers <strong>632 modules</strong> for Rack 2 from the VCV Library. If one is missing or something is wrong, please say so in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">forum</a>.</p>
+<p class="when">Updated: <time datetime="2026-12-30T10:33:30Z">Wed, 30 Dec 2026, 10:33 UTC</time></p>
 </header>
 <main>
 <div><p class="clear"><button type="reset" form="f">Reset filters</button><button type="button" id="lucky" title="Shows one module picked at random from those that match your filters.">Surprise me</button><button type="button" id="info" title="Goes to the notes at the bottom: where the facts come from, how usage is estimated, and more.">Info</button></p>
