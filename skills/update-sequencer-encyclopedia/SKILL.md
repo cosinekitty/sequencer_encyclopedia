@@ -29,7 +29,7 @@ Then tell the user which modules were added or changed, and anything listed as A
 ## Daily update
 
 - `schedule 05:30` runs the update every day at that time, or at the next login if the computer was off. `schedule off` stops it. Only do this when the user asks.
-- The scheduled run is `daily`. If the Library hasn't changed, it ends in seconds without starting Claude. Otherwise it starts two separate Claude sessions for each folder, one to read and one to check. They can only read and write files in that folder, with no commands and no web access, because the source code comes from strangers.
+- The scheduled run is `daily`. If the Library hasn't changed, it only publishes the new scan time, without starting Claude. Otherwise it starts two separate Claude sessions for each folder, one to read and one to check. They can only read and write files in that folder, with no commands and no web access, because the source code comes from strangers.
 - `daily --no-publish` does the same but stops before the commit.
 - `status` shows each of the last 14 days: whether the update ran, what it added, changed or left out and why, problems, days it didn't run, and the next run. `status 60` goes back further. Use it when the user asks how the daily update is doing. The history is in `~/.local/state/sequencer_encyclopedia/history.jsonl`.
 - When something changed, went wrong or needs a decision, a desktop notification appears.
@@ -37,7 +37,7 @@ Then tell the user which modules were added or changed, and anything listed as A
 
 ## The data
 
-- `data/modules.json` follows `data/modules.schema.json`, and other people's programs rely on it. Within version 1, never remove, rename or change the meaning of a field. `data.html` states the promise. After changing it by hand, set `updated_at` to the current UTC time: the top of the page shows it.
+- `data/modules.json` follows `data/modules.schema.json`, and other people's programs rely on it. Within version 2, never remove, rename or change the meaning of a field. `data.html` states the promise. After changing it by hand, set `changed_at` to the current UTC time. Leave `scanned_at` alone: it is when the Library was last read with every plugin handled.
 - `data/reviewed.json` in this folder lists every module already looked at, so only new ones are read. `ask` lists those waiting for the user's decision.
 - `data/usage-model.json` holds the fixed numbers behind the usage score. The method is explained in `about.html`.
 - Rules for reading modules: [references/rules.md](references/rules.md).

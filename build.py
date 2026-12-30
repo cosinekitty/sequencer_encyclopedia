@@ -76,9 +76,7 @@ def check_module(m):
     validate(m, SCHEMA["$defs"]["module"], key)
     for field in m:
         assert not field.endswith("_note") or field[:-5] in FIELDS, f"{key}: {field} belongs to no field"
-    # Not "required" in the schema, so that copies of the data from before these fields existed still pass it.
     for field in ("created", "updated"):
-        assert field in m, f"{key}: missing {field}"
         datetime.date.fromisoformat(m[field])
     assert not (m["steps"] and "steps_unknown" in m), f"{key}: steps"
     assert m["used_by"] <= m["used_of"], f"{key}: used_by"
@@ -91,7 +89,8 @@ def check_module(m):
 def check(data):
     seen = set()
     validate({**data, "modules": []}, SCHEMA)
-    datetime.datetime.strptime(data["updated_at"], TIME)  # not "required" in the schema, for the same reason as the module dates
+    for field in ("scanned_at", "changed_at"):
+        datetime.datetime.strptime(data[field], TIME)
     for m in data["modules"]:
         check_module(m)
         key = (m["plugin"], m["slug"])
@@ -146,8 +145,9 @@ def main():
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     page = (ROOT / "template.html").read_text(encoding="utf-8")
     page = page.replace("__COUNT__", str(len(data["modules"])))
-    when = datetime.datetime.strptime(data["updated_at"], TIME)
-    page = page.replace("__UPDATED_AT__", data["updated_at"]).replace("__UPDATED__", f"{when:%a}, {when.day} {when:%b %Y, %H:%M} UTC")
+    for field in ("scanned_at", "changed_at"):
+        when = datetime.datetime.strptime(data[field], TIME)
+        page = page.replace(f"__{field.upper()}__", f'<time datetime="{data[field]}">{when:%a  %d %b %Y  %H:%M} UTC</time>')
     page = page.replace("__DATA__", blob)
     (ROOT / "index.html").write_text(page, encoding="utf-8")
     with open(ROOT / "sequencers.csv", "w", newline="", encoding="utf-8-sig") as f:

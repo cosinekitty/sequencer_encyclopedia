@@ -84,6 +84,10 @@ def site_tools():
     return build, screenshots
 
 
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def key(plugin, slug):
     return f"{plugin}/{slug}"
 
@@ -298,12 +302,14 @@ def collect(plugin, manifest, data, done, asked):
 def prepare(args):
     WORK.mkdir(parents=True, exist_ok=True)
     PLAN.unlink(missing_ok=True)
+    (WORK / "log.json").unlink(missing_ok=True)
     for folder in (JOBS, WORK / "src", WORK / "papers"):
         shutil.rmtree(folder, ignore_errors=True)
     refresh_site()
     if not REVIEWED.is_file():
         raise Stop("The site has no skills/…/data/reviewed.json yet. Push the skill first.")
     state = load(REVIEWED)
+    scanned_at = utc_now()
     head = run("git", "ls-remote", LIBRARY_URL, "HEAD").stdout.split()[0]
     if head == state["library_commit"] and not args.ask:
         print("NOTHING TO DO: the Library hasn't changed since the last update.")
@@ -322,7 +328,7 @@ def prepare(args):
         if m["slug"] not in {x["slug"] for x in library.get(m["plugin"], {}).get("modules", [])}:
             gone.append(key(m["plugin"], m["slug"]))
 
-    plan = {"library_commit": head, "plugins": {}, "items": {}, "gone": gone, "waiting": {}, "skipped": []}
+    plan = {"library_commit": head, "scanned_at": scanned_at, "plugins": {}, "items": {}, "gone": gone, "waiting": {}, "skipped": []}
 
     def attempt(plugin):
         try:
@@ -602,14 +608,9 @@ def apply(args):
             m.update(library_dates(cache, m["plugin"], m["slug"]))
     if not late:
         state["library_commit"] = plan["library_commit"]
-        data["checked"] = datetime.date.today().isoformat()
     state["ask"].sort()
-    if data != load(SITE / "data/modules.json"):
-        data["updated_at"] = datetime.datetime.now(datetime.timezone.utc).strftime(build.TIME)
-    build.check(data)
-    (SITE / "data/modules.json").write_text(build.dump(data), encoding="utf-8")
     write_state(REVIEWED, state)
-    build.main()
+    write_site(data, None if late else plan["scanned_at"])
     log["late"], log["gone"], log["read"] = late, plan["gone"], any(log[n] for n in ("new", "changed", "same", "left_out", "ask"))
     (WORK / "log.json").write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
     for name in ("new", "changed", "left_out", "ask"):
@@ -619,6 +620,19 @@ def apply(args):
     for plugin, why in late.items():
         print(f"LATER: {plugin}: {why}")
     return log
+
+
+def write_site(data, scanned_at):
+    """Write the data and the pages. Without scanned_at the site keeps its old scan time, because some plugins weren't handled."""
+    build, _ = site_tools()
+    old = load(SITE / "data/modules.json")
+    if scanned_at:
+        data["scanned_at"] = scanned_at
+    if any(data[part] != old[part] for part in ("plugins", "modules")):
+        data["changed_at"] = utc_now()
+    build.check(data)
+    (SITE / "data/modules.json").write_text(build.dump(data), encoding="utf-8")
+    build.main()
 
 
 def write_state(path, state):
@@ -652,8 +666,11 @@ def publish(args):
     if (len(added) > MAX_NEW or len(changed) > MAX_CHANGED) and not args.large:
         raise Stop(f"{len(added)} new and {len(changed)} changed entries is more than usual. Look at them in {SITE}, then publish with --large.")
     names = ", ".join(now[k]["name"] for k in added[:8]) + (f" and {len(added) - 8} more" if len(added) > 8 else "")
-    message = "Update from the VCV Library" + (f": add {names}" if added else "")
-    message += f"\n\n{len(added)} modules added, {len(changed)} changed."
+    if before["changed_at"] == after["changed_at"]:
+        message = "Scan the VCV Library: no changes to the list"
+    else:
+        message = "Update from the VCV Library" + (f": add {names}" if added else "")
+        message += f"\n\n{len(added)} modules added, {len(changed)} changed."
     log = load(WORK / "log.json") if (WORK / "log.json").exists() else {}
     message += "".join(f"\n\nChanged {k}: {why}" for k, why in log.get("changed", [])).replace("@", "")
     if log.get("read"):
@@ -733,8 +750,17 @@ def update(args):
         if not run("git", "ls-remote", LIBRARY_URL, "HEAD", check=False).returncode:
             break
         time.sleep(wait)
+    scanned_at = utc_now()
     if prepare(argparse.Namespace(ask=False)) is None:
-        return {"unchanged": True}
+        # Everything in the Library was already handled, so only the scan time is new.
+        write_site(load(SITE / "data/modules.json"), scanned_at)
+        note = {"unchanged": True}
+        if not args.no_publish:
+            try:
+                note["commit"] = publish(argparse.Namespace(large=False))
+            except Stop as problem:
+                note["problem"] = str(problem)
+        return note
     log = WORK / "claude.log"
     log.unlink(missing_ok=True)
     trouble = None

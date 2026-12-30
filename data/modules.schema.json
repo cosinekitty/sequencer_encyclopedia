@@ -1,14 +1,14 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://cosinekitty.github.io/sequencer_encyclopedia/data/modules.schema.json",
- "title": "Sequencer Encyclopedia data, version 1",
- "description": "The format of modules.json. What each field means, and what may change within version 1, is explained at https://cosinekitty.github.io/sequencer_encyclopedia/data.html",
+ "title": "Sequencer Encyclopedia data, version 2",
+ "description": "The format of modules.json. What each field means, and what may change within version 2, is explained at https://cosinekitty.github.io/sequencer_encyclopedia/data.html",
  "type": "object",
- "required": ["schema_version", "checked", "plugins", "modules"],
+ "required": ["schema_version", "scanned_at", "changed_at", "plugins", "modules"],
  "properties": {
-  "schema_version": {"const": 1},
-  "checked": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-  "updated_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+  "schema_version": {"const": 2},
+  "scanned_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+  "changed_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
   "plugins": {"type": "object", "additionalProperties": {"$ref": "#/$defs/plugin"}},
   "modules": {"type": "array", "items": {"$ref": "#/$defs/module"}}
  },
@@ -26,7 +26,7 @@
   },
   "module": {
    "type": "object",
-   "required": ["plugin", "slug", "name", "groups", "summary", "cv", "gates", "range", "steps", "length", "channels", "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock", "phasor_in", "phasor_out", "repeat", "directions", "voltage_control", "extra_outputs", "incomplete", "inputs", "outputs", "menu", "notes", "width", "files", "manual", "used_by", "used_of", "usage", "usage_score", "usage_basis"],
+   "required": ["plugin", "slug", "name", "groups", "summary", "cv", "gates", "range", "steps", "length", "channels", "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock", "phasor_in", "phasor_out", "repeat", "directions", "voltage_control", "extra_outputs", "incomplete", "inputs", "outputs", "menu", "notes", "width", "created", "updated", "files", "manual", "used_by", "used_of", "usage", "usage_score", "usage_basis"],
    "properties": {
     "plugin": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
     "slug": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},

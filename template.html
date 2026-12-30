@@ -15,7 +15,7 @@ header,main,footer{padding-inline:max(4vw,16px)}
 header{background:var(--top);color:#161512;padding-block:28px 24px}
 header a{color:inherit}
 h1{font-size:min(clamp(32px,5vw,50px),(100vw - 32px)/12.7);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
-header p{margin:0;max-width:68ch}header p+p{margin-top:8px}header .when{font-size:18px;font-weight:700;margin-top:12px}
+header p{margin:0;max-width:68ch}header p+p{margin-top:8px}header .when{grid-template-columns:max-content max-content;gap:2px .7em;align-items:baseline;margin:14px 0 0;font-size:min(17px,(100vw - 32px)/23.5);font-weight:700;white-space:pre}.when dt{color:inherit}.when dd{margin:0;font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
 main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px;padding-block:26px;max-width:1360px}
 .clear{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;max-width:290px}.clear button,.clear .btn{padding:0 9px;font-size:15px;flex:1 0 auto}form h2{font-size:16px;margin:20px 0 4px}form>div:first-of-type h2{margin-top:0}
 label.c{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
@@ -51,7 +51,7 @@ details ul:not(.tags){padding-left:20px;margin:12px 0}.src{font-size:14px;color:
 .empty{padding:32px 0;font-size:18px}
 footer{padding-block:4px 40px}footer p{margin:0}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}#more>summary{display:block}}
-@media(max-width:560px){article{grid-template-columns:minmax(0,1fr);gap:12px}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}.pic p{margin-top:6px}}
+@media(max-width:560px){article{grid-template-columns:minmax(0,1fr);gap:12px}article dl{grid-template-columns:minmax(0,1fr);gap:0}article dd{margin-bottom:8px}.pic p{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -59,7 +59,7 @@ footer{padding-block:4px 40px}footer p{margin:0}
 <h1>Sequencer Encyclopedia</h1>
 <p>Find VCV Rack modules that generate a series of voltages, gates or triggers, whether or not they are tagged as sequencers.</p>
 <p>It covers <strong>__COUNT__ modules</strong> for Rack 2 from the VCV Library. If one is missing or something is wrong, please say so in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">forum</a>.</p>
-<p class="when">Updated: <time datetime="__UPDATED_AT__">__UPDATED__</time></p>
+<dl class="when"><dt title="When the VCV Library was last checked for new and updated modules. This happens once a day.">Scanned:</dt><dd>__SCANNED_AT__</dd><dt title="When this list last changed.">Changed:</dt><dd>__CHANGED_AT__</dd></dl>
 </header>
 <main>
 <div><p class="clear"><button type="reset" form="f">Reset filters</button><button type="button" id="lucky" title="Shows one module picked at random from those that match your filters.">Surprise me</button><a class="btn" id="info" href="about.html" title="Where the facts come from, how usage is estimated, and more.">Info</a></p>
