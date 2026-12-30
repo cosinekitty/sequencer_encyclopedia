@@ -1,6 +1,6 @@
 {
- "library_commit": "961bae8bd5c81f2033f7a6f01ff33e1f71bf63d6",
- "ask": [],
+ "library_commit": "62961da2f24c9124a6e94050bce1c2bc01d89329",
+ "ask": ["ArhythmeticUnits-Basis/Radian"],
  "plugins": {
   "21kHz": ["kHzD_Inf", "kHzPalmLoop", "kHzTachyonEntangler"],
   "24conditions": ["Adrift", "Ebb", "Emptiness10", "Emptiness4", "Loom", "Lucid", "Mist", "Moment", "Realities", "Wander"],
@@ -49,6 +49,7 @@
   "AnimatedCircuits": ["ACFolding", "ACLFold"],
   "Animatek": ["ATEK303", "ATEK303SEQ", "AdsrTek", "Apc40Ctrl", "Blank3", "BlankAcid", "CapBus", "Eclipse", "EclipsePitch", "FilterTek", "OxiCv", "OxiCvExp", "SideChain", "UZZ", "UnitDistanceSeq", "UzzX"],
   "Architexture-KI1H": ["ENVELOPE", "FILTER", "KAOS", "LFO", "MIX", "VCA", "VCO"],
+  "ArhythmeticUnits-Basis": ["Ampere", "AmpereManual", "Coulomb", "CoulombManual", "Farad", "FaradManual", "Henry", "HenryManual", "Hertz", "HertzManual", "Kirchhoff", "KirchhoffManual", "Pascal", "PascalManual", "Radian", "RadianManual", "Volt", "VoltManual", "Weber", "WeberManual"],
   "ArhythmeticUnits-Fourier": ["Spectrogram", "SpectrumAnalyzer"],
   "Astravox": ["TapeEcho", "Vocoder"],
   "Atelier": ["AtelierPalette"],
@@ -81,7 +82,7 @@
   "Bidoo": ["ACIDE", "ACnE", "BAFIS", "BISTROT", "BanCau", "COPIA", "ChUTE", "DIKTAT", "DOSE", "DilEMO", "EMILE", "ENCORE", "ENCORE-Expander", "FILTRE", "FREIN", "ForK", "HCTIP", "HUITre", "LoURdE", "MAGMA", "MIXETTE", "MOiRE", "MS", "OAI", "OUAIve", "PARTICULES", "PILOT", "POUPRE", "PRISME", "RATEAU", "REGISTRE", "REI", "RICOCHET", "SAISON", "SIGMA", "SOUNAIRE", "SPORE", "TiARE", "VOID", "ZOUMAI", "ZOUMAI-Expander", "antN", "baR", "bordL", "cANARd", "dTrOY", "dUKe", "eDsaroS", "fLAME", "lATe", "lIMbO", "lambda", "liMonADe", "mINIBar", "pErCO", "rabBIT", "tOCAnTe", "ziNC"],
   "Biset": ["Biset-Blank", "Biset-Gbu", "Biset-Igc", "Biset-Omega3", "Biset-Omega6", "Biset-Pkm", "Biset-Regex", "Biset-Regex-Condensed", "Biset-Regex-Exp", "Biset-Segfault", "Biset-Tracker", "Biset-Tracker-Clock", "Biset-Tracker-Control", "Biset-Tracker-Drum", "Biset-Tracker-Phase", "Biset-Tracker-Quant", "Biset-Tracker-State", "Biset-Tracker-Synth", "Biset-Tree", "Biset-Tree-Seed"],
   "BlackNoiseModular": ["Cosmos", "GomaII", "SlewLFO"],
-  "Blamsoft-XFX": ["Chain"],
+  "Blamsoft-XFX": ["Chain", "Sampler"],
   "Blamsoft-XFXDistortionPack": ["Blamsoft-XFXGrunge", "Blamsoft-XFXOverdrive", "Blamsoft-XFXTube"],
   "Blamsoft-XFXF35": ["Blamsoft-XFXF35"],
   "Blamsoft-XFXReverb": ["Blamsoft-XFXReverb"],
