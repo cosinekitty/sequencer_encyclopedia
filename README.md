@@ -14,6 +14,7 @@ The entries were compiled with AI help, mostly from each module's source code, a
 - `data/modules.schema.json`: the exact format of `modules.json`, as a JSON Schema. The format is stable, so other programs can rely on it.
 - `data.html`: explains every field in `modules.json`, for people who use the data. `build.py` checks that none is missing.
 - `template.html`: the page's layout and filters.
+- `about.html`: where the facts come from, which modules are included, how usage is estimated, and credits.
 - `screenshots.py`: fetches any missing panel pictures from the VCV Library into `screenshots/`. Needs Pillow.
 - `build.py`: checks the data, then writes `index.html` and `sequencers.csv`. Run it with `python3 build.py` after any change.
 - `skills/update-sequencer-encyclopedia`: a Claude Code skill that updates the encyclopedia when the VCV Library changes.

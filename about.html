@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About – Sequencer Encyclopedia</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#161512,#f1efe8);--soft:light-dark(#5b584f,#b3afa3);--line:light-dark(#d9d6cc,#3a3933);--field:light-dark(#f4f2ea,#22211e);--top:light-dark(#b7c5d3,#9db0c2);--link:light-dark(#0b4fb3,#8bb8ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Avenir Next","Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;overflow-x:clip}
+a{color:var(--link)}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+header,main{padding-inline:max(4vw,16px)}
+header{background:var(--top);color:#161512;padding-block:28px 24px}header a{color:inherit}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;max-width:68ch}header p+p{margin-top:8px}
+main{padding-block:10px 48px;max-width:1100px}
+h2{font-size:24px;line-height:1.2;margin:36px 0 8px}
+p,main>ul{max-width:72ch}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 14px;border:1px solid;border-radius:4px;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+<h1>About this encyclopedia</h1>
+<p>Where the facts in the <a href="./" data-back>Sequencer Encyclopedia</a> come from, which modules are included, and how usage is estimated.</p>
+<a class="back" href="./" data-back>← Back to the list</a>
+</header>
+<main>
+<section id="facts">
+<h2>Where the facts come from</h2>
+<p>Most facts come from reading each module’s source code, and often its right-click menu. When the code isn’t public, they come from the manual, the VCV Library and the panel itself. The NYSTHI entries rely on <a href="https://gabriel-roth.github.io/nysthi-docs">gabe.roth’s NYSTHI documentation</a>, which was made by testing the modules. “Unknown” means the sources didn’t settle it. Modules that match your filters except for something unknown are listed last, as “possible”. Some entries have more detail than others. The entries were compiled with AI help and may contain mistakes.</p>
+<p>Port names mostly come from the modules themselves, shortened in places.</p>
+</section>
+
+<section id="included">
+<h2>Which modules are included</h2>
+<p>Included are modules that make their own series of voltages, gates or triggers. Left out are plain clocks, clock dividers, switches and quantizers, add-ons that only work with another module, and synth voices whose built-in sequencer has no output for other modules.</p>
+</section>
+
+<section id="usage">
+<h2>How usage is estimated</h2>
+<p>Usage estimates how much each module is used, from 1 (least) to 5 (most). “Used by” counts people whose patches contain the module. The sample is 353 people who have posted patches on <a href="https://patchstorage.com/platform/vcv-rack/">Patchstorage</a> since Rack 2 came out, mostly one patch per person, and each module is compared only with those who have posted since it was released. The score combines that count with the number of downloads of those patches and the plugin’s number of subscribers in the VCV Library, compared with plugins of a similar age. When no patch in the sample uses a module, the score comes mostly from its plugin. The Library shows no subscriber numbers for paid plugins, so those are treated as average.</p>
+</section>
+
+<section id="sharing">
+<h2>Sharing a search and using the data</h2>
+<p>On the main page, the address bar keeps your filters, so you can copy it to share a search.</p>
+<p>You can use the facts in your own projects: they are in a <a href="data/modules.json">JSON file</a> (<a href="data.html">what each field means</a>) and a simpler <a href="sequencers.csv">spreadsheet file</a>. Everything else is <a href="https://github.com/cosinekitty/sequencer_encyclopedia">on GitHub</a> under the MIT license.</p>
+</section>
+
+<section id="credits">
+<h2>Credits</h2>
+<p>Requested in the <a href="https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575">VCV Community forum</a>. This is not an official VCV project. The panel pictures come from the VCV Library, and the designs belong to their makers. The NYSTHI entries rely on <a href="https://gabriel-roth.github.io/nysthi-docs">gabe.roth’s NYSTHI documentation</a>.</p>
+</section>
+</main>
+<script>
+// Someone who came from the list goes back to it as they left it, with their filters and place.
+const list=new URL('./',location).href;
+if([list,list+'index.html'].includes(document.referrer)&&history.length>1)
+  document.querySelectorAll('[data-back]').forEach(a=>a.addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();history.back()}));
+</script>
+</body>
+</html>
