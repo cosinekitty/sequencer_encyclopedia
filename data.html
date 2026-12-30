@@ -65,6 +65,7 @@ const found = data.modules.filter(m =&gt;
 <dl>
 <div><dt><code>schema_version</code></dt><dd class="t">number</dd><dd>The version of this format: 1.</dd></div>
 <div><dt><code>checked</code></dt><dd class="t">text</dd><dd>The date the list was last checked against the VCV Library, as <code>YYYY-MM-DD</code>.</dd></div>
+<div><dt><code>updated_at</code></dt><dd class="t">text</dd><dd>When this file last changed, in UTC, such as <code>2026-12-30T10:34:03Z</code>. Copies from before 30 December 2026 may not have it.</dd></div>
 <div><dt><code>plugins</code></dt><dd class="t">object</dd><dd>The plugins, by their VCV slug.</dd></div>
 <div><dt><code>modules</code></dt><dd class="t">list of objects</dd><dd>The modules.</dd></div>
 </dl>

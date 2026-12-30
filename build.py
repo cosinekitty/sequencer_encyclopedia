@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SCHEMA = json.loads((ROOT / "data/modules.schema.json").read_text(encoding="utf-8"))
 FIELDS = SCHEMA["$defs"]["module"]["properties"]
+TIME = "%Y-%m-%dT%H:%M:%SZ"
 COLUMNS = [
     "plugin", "slug", "name", "groups", "summary", "cv", "gates", "steps", "length", "channels",
     "poly", "ratchet", "step_length", "gate_length", "accent", "probability", "slide", "patterns", "song", "internal_clock", "phasor_in", "phasor_out",
@@ -90,6 +91,7 @@ def check_module(m):
 def check(data):
     seen = set()
     validate({**data, "modules": []}, SCHEMA)
+    datetime.datetime.strptime(data["updated_at"], TIME)  # not "required" in the schema, for the same reason as the module dates
     for m in data["modules"]:
         check_module(m)
         key = (m["plugin"], m["slug"])
@@ -144,7 +146,9 @@ def main():
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     page = (ROOT / "template.html").read_text(encoding="utf-8")
     page = page.replace("__COUNT__", str(len(data["modules"])))
-    page = page.replace("__CHECKED__", data["checked"]).replace("__DATA__", blob)
+    when = datetime.datetime.strptime(data["updated_at"], TIME)
+    page = page.replace("__UPDATED_AT__", data["updated_at"]).replace("__UPDATED__", f"{when:%a}, {when.day} {when:%b %Y, %H:%M} UTC")
+    page = page.replace("__DATA__", blob)
     (ROOT / "index.html").write_text(page, encoding="utf-8")
     with open(ROOT / "sequencers.csv", "w", newline="", encoding="utf-8-sig") as f:
         out = csv.writer(f)

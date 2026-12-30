@@ -604,6 +604,8 @@ def apply(args):
         state["library_commit"] = plan["library_commit"]
         data["checked"] = datetime.date.today().isoformat()
     state["ask"].sort()
+    if data != load(SITE / "data/modules.json"):
+        data["updated_at"] = datetime.datetime.now(datetime.timezone.utc).strftime(build.TIME)
     build.check(data)
     (SITE / "data/modules.json").write_text(build.dump(data), encoding="utf-8")
     write_state(REVIEWED, state)
