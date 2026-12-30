@@ -14,7 +14,7 @@ a{color:var(--link)}
 header,main,footer{padding-inline:max(4vw,16px)}
 header{background:var(--top);color:#161512;padding-block:28px 24px}
 header a{color:inherit}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+h1{font-size:min(clamp(32px,5vw,50px),(100vw - 32px)/12.7);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
 header p{margin:0;max-width:68ch}header p+p{margin-top:8px}header .when{font-size:18px;font-weight:700}
 main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px;padding-block:26px;max-width:1360px}
 .clear{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;max-width:290px}.clear button{padding:0 9px;font-size:15px;flex:1 0 auto}form h2{font-size:16px;margin:20px 0 4px}form>div:first-of-type h2{margin-top:0}
