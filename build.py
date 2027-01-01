@@ -16,7 +16,9 @@ COLUMNS = [
     "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "menu", "width",
     "used_by", "used_of", "usage", "usage_basis", "notes", "manual",
     "created", "updated",  # new columns go last, so that the others keep their places
+    "paid", "open_source",
 ]
+OF_PLUGIN = ("paid", "open_source")  # columns with facts about the whole plugin
 
 
 def picture_size(path):
@@ -91,6 +93,9 @@ def check(data):
     validate({**data, "modules": []}, SCHEMA)
     for field in ("scanned_at", "changed_at"):
         datetime.datetime.strptime(data[field], TIME)
+    for plugin, info in data["plugins"].items():
+        # The published schema doesn't require these, because they were added after version 2 came out.
+        assert set(OF_PLUGIN) <= set(info), f"{plugin}: paid and open_source are needed"
     for m in data["modules"]:
         check_module(m)
         key = (m["plugin"], m["slug"])
@@ -153,7 +158,7 @@ def main():
     with open(ROOT / "sequencers.csv", "w", newline="", encoding="utf-8-sig") as f:
         out = csv.writer(f)
         out.writerow(COLUMNS)
-        out.writerows([cell(m[c]) for c in COLUMNS] for m in data["modules"])
+        out.writerows([cell((data["plugins"][m["plugin"]] if c in OF_PLUGIN else m)[c]) for c in COLUMNS] for m in data["modules"])
     print(f"Wrote index.html and sequencers.csv ({len(data['modules'])} modules)")
 
 

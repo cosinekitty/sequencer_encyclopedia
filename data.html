@@ -78,6 +78,8 @@ const found = data.modules.filter(m =&gt;
 <div><dt><code>checked_version</code></dt><dd class="t">text or null</dd><dd>The version of the source code we read. It can be slightly different from the Library’s. Null if we read no source code.</dd></div>
 <div><dt><code>repo</code></dt><dd class="t">text or null</dd><dd>Address of the public source code. Null if we read none.</dd></div>
 <div><dt><code>commit</code></dt><dd class="t">text or null</dd><dd>The exact commit we read. Null if we read none.</dd></div>
+<div><dt><code>paid</code></dt><dd class="t">true or false</dd><dd>Whether the plugin has a price in the VCV Library. Checked every day.</dd></div>
+<div><dt><code>open_source</code></dt><dd class="t">true or false</dd><dd>Whether the plugin has an open source license and its source code is public. This has nothing to do with the price. It can be true when <code>repo</code> is null: the code is public, but we haven’t read it.</dd></div>
 </dl>
 
 <h2>Each module: what it is</h2>

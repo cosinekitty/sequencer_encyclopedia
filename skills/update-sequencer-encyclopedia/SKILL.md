@@ -40,4 +40,5 @@ Then tell the user which modules were added or changed, and anything listed as A
 - `data/modules.json` follows `data/modules.schema.json`, and other people's programs rely on it. Within version 2, never remove, rename or change the meaning of a field. `data.html` states the promise. After changing it by hand, set `changed_at` to the current UTC time. Leave `scanned_at` alone: it is when the Library was last read with every plugin handled.
 - `data/reviewed.json` in this folder lists every module already looked at, so only new ones are read. `ask` lists those waiting for the user's decision.
 - `data/usage-model.json` holds the fixed numbers behind the usage score. The method is explained in `about.html`.
+- The script sets `paid` and `open_source` for each plugin. `paid` comes from the Library’s Premium list and is checked on every run, even when the Library’s own data hasn’t changed. `open_source` needs an open source license and source code that can be reached.
 - Rules for reading modules: [references/rules.md](references/rules.md).

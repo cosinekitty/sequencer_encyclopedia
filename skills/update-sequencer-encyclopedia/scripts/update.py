@@ -42,6 +42,8 @@ NYSTHI_DOCS = "https://github.com/gabriel-roth/nysthi-docs"
 JOB_SIZE = 12          # modules read in one Claude session, unless one plugin alone has more
 MAX_NEW, MAX_CHANGED = 30, 80   # more than this in one update waits for a person
 SOURCE = (".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".inc", ".ipp", ".rs", ".zig", ".lua", ".js")
+NO_SOURCE = re.compile(r"not found|could not read Username|403|401|410|not our ref|couldn't find remote ref", re.I)
+OPEN_LICENSE = re.compile(r"([AL]?GPL|MIT|0?BSD|BSL-1\.0|Apache|MPL|EUPL|ISC|CC0|WTFPL|Zlib|Unlicense|BlueOak)\b", re.I)
 SET_BY_SCRIPT = {"plugin", "slug", "width", "used_by", "used_of", "usage", "usage_score", "usage_basis", "created", "updated"}
 WORDING = {
     r"\bjacks?\b": 'say "port"', r"\bCPU\b": "no CPU figures", r"\bfringe\b|\bobscure\b|\blittle[- ](used|known)\b|\b(un)?popular": "don't describe how known or used a module is",
@@ -160,7 +162,7 @@ def fetch_source(url, commit, folder):
     got = git_untrusted(folder, "fetch", "-q", "--depth", "1", "origin", commit or "HEAD", check=False)
     if got.returncode:
         shutil.rmtree(folder, ignore_errors=True)
-        if re.search(r"not found|could not read Username|403|401|410|not our ref|couldn't find remote ref", got.stderr, re.I):
+        if NO_SOURCE.search(got.stderr):
             return None
         raise Stop(f"couldn't fetch {url}: {got.stderr.strip()[-200:]}")
     git_untrusted(folder, "checkout", "-q", "-f", "FETCH_HEAD")
@@ -221,15 +223,75 @@ def download(url, folder, name):
     return path.name
 
 
+def library_html(address):
+    with urllib.request.urlopen(f"https://library.vcvrack.com/{address}", timeout=40) as reply:
+        return reply.read().decode("utf-8", "replace")
+
+
 def library_page(plugin):
     """(subscribers or None, date added, available) from the plugin's Library page."""
-    with urllib.request.urlopen(f"https://library.vcvrack.com/{plugin}", timeout=40) as reply:
-        page = reply.read().decode("utf-8", "replace")
+    page = library_html(plugin)
     people = re.search(r"Popularity:\s*([\d,]+)", page)
     created = re.search(r'Created:.*?data-timestamp="(\d+)', page, re.S)
     if not created:
         raise Stop(f"couldn't read the Library page of {plugin}")
     return people and int(people[1].replace(",", "")), int(created[1]), not re.search(r"\bUnavailable\b", page)
+
+
+def is_paid(plugin):
+    """Whether the plugin's own Library page shows a price."""
+    page = library_html(plugin)
+    if "Created:" not in page:
+        raise Stop(f"couldn't read the Library page of {plugin}")
+    return 'class="library-price"' in page
+
+
+def paid_plugins():
+    """Every plugin on the Library's Premium list."""
+    found = set()
+    for number in range(1, 31):
+        page = library_html(f"?license=premium&limit=200&sort=fullName&page={number}")
+        cards = set(re.findall(r'class="library-module-card-rack" href="/([\w-]+)/([\w-]+)"', page))
+        if cards <= found:
+            break
+        found |= cards
+    if len(found) < 300:
+        raise Stop(f"the Library's Premium list has only {len(found)} modules, which looks wrong")
+    return {plugin for plugin, _ in found}
+
+
+def update_prices(data):
+    """Bring "paid" up to date in every plugin. Returns what changed, or why it couldn't be checked; then the old values stay."""
+    news = []
+    try:
+        paid = paid_plugins()
+        for plugin, info in data["plugins"].items():
+            # A plugin also drops off the list when it leaves the Library, so its own page has to confirm that it is free.
+            now = plugin in paid or info["paid"] and is_paid(plugin)
+            if now != info["paid"]:
+                info["paid"] = now
+                news.append(f"{plugin} is now {'paid' if now else 'free'}")
+    except (Stop, OSError) as problem:
+        news.append(f"prices not checked: {problem}")
+    for line in news:
+        print("PRICE:", line)
+    return news
+
+
+def is_open(manifest, repo, before=False):
+    """Whether the plugin has an open source license and its source code can be reached. "before" is kept if that can't be settled now."""
+    if not OPEN_LICENSE.match(manifest.get("license") or ""):
+        return False
+    url = repo or repo_url(manifest["source"])
+    if repo or not url:
+        return bool(repo)
+    try:
+        got = run("git", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "ls-remote", "--", url, "HEAD", check=False, timeout=60)
+    except subprocess.TimeoutExpired:
+        return before
+    if not got.returncode:
+        return bool(got.stdout.strip())
+    return before and not NO_SOURCE.search(got.stderr)
 
 
 def collect(plugin, manifest, data, done, asked):
@@ -557,6 +619,7 @@ def apply(args):
             late.setdefault(item["plugin"], f"{k}: no usable result")
         elif results[k][1] and k not in checked:
             late.setdefault(item["plugin"], f"{k}: no second check")
+    library = read_library()
     log = {"new": [], "changed": [], "same": [], "left_out": [], "ask": [], "plugins": []}
     for plugin, info in plan["plugins"].items():
         # A plugin is updated completely or not at all, so its entries always match its version and commit.
@@ -569,6 +632,7 @@ def apply(args):
                 entries[entry["slug"]] = entry
         try:
             page = library_page(plugin) if any(r["result"] == "new" for r, _ in mine.values()) else None
+            old_info = data["plugins"].get(plugin) or {"paid": is_paid(plugin) if entries else False, "open_source": False}
             for slug, entry in entries.items():
                 if slug not in info["slugs"]:
                     continue
@@ -590,7 +654,8 @@ def apply(args):
         if (pictures / plugin).exists():
             shutil.copytree(pictures / plugin, SITE / "screenshots" / plugin, dirs_exist_ok=True)
         if entries:
-            data["plugins"][plugin] = {f: info[f] for f in ("brand", "library_version", "checked_version", "repo", "commit")}
+            data["plugins"][plugin] = {**{f: info[f] for f in ("brand", "library_version", "checked_version", "repo", "commit")},
+                                       "paid": old_info["paid"], "open_source": old_info["open_source"]}
         places = [n for n, m in enumerate(data["modules"]) if m["plugin"] == plugin]
         old = {m["slug"] for m in data["modules"] if m["plugin"] == plugin}
         data["modules"] = [entries[m["slug"]] if m["plugin"] == plugin else m for m in data["modules"]]
@@ -606,6 +671,10 @@ def apply(args):
     for m in data["modules"]:
         if m["plugin"] not in late and m["plugin"] not in plan["skipped"]:
             m.update(library_dates(cache, m["plugin"], m["slug"]))
+    for plugin, info in data["plugins"].items():
+        if plugin in library and plugin not in late:
+            info["open_source"] = is_open(library[plugin], info["repo"], info["open_source"])
+    log["prices"] = update_prices(data)
     if not late:
         state["library_commit"] = plan["library_commit"]
     state["ask"].sort()
@@ -753,8 +822,11 @@ def update(args):
     scanned_at = utc_now()
     if prepare(argparse.Namespace(ask=False)) is None:
         # Everything in the Library was already handled, so only the scan time is new.
-        write_site(load(SITE / "data/modules.json"), scanned_at)
+        data = load(SITE / "data/modules.json")
         note = {"unchanged": True}
+        if prices := update_prices(data):
+            note["prices"] = prices
+        write_site(data, scanned_at)
         if not args.no_publish:
             try:
                 note["commit"] = publish(argparse.Namespace(large=False))
@@ -773,7 +845,7 @@ def update(args):
             print("PROBLEM:", trouble)
             break
     result = apply(args)
-    note = {n: result[n] for n in ("new", "changed", "left_out", "ask", "late", "gone", "plugins") if result[n]}
+    note = {n: result[n] for n in ("new", "changed", "left_out", "ask", "late", "gone", "plugins", "prices") if result[n]}
     if trouble:
         note["problem"] = trouble
     if not args.no_publish:
@@ -825,6 +897,8 @@ def status(args):
                     print(f"      {label}: {k}{' - ' + why if why else ''}")
             if note.get("plugins"):
                 print("      plugin versions brought up to date:", ", ".join(note["plugins"]))
+            for line in note.get("prices", []):
+                print("      price:", line)
             for plugin, why in note.get("late", {}).items():
                 print(f"      will be tried again: {plugin} - {why}")
             if note.get("gone"):

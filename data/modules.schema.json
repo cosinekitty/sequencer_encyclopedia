@@ -21,7 +21,9 @@
     "library_version": {"type": "string", "minLength": 1},
     "checked_version": {"type": ["string", "null"], "minLength": 1},
     "repo": {"type": ["string", "null"], "pattern": "^https?://[^\\s\"<>]+$"},
-    "commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"}
+    "commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+    "paid": {"type": "boolean"},
+    "open_source": {"type": "boolean"}
    }
   },
   "module": {
