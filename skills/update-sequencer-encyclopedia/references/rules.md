@@ -37,7 +37,7 @@ Write the file early and keep adding to it, so that finished work isn't lost.
 
 ## Which modules belong
 
-First judge from the name, description and tags. Leave out anything that clearly isn't a sequencer. If it could be one, read its code: descriptions are often vague or jokes.
+First judge from the name, description and tags. Leave out anything that clearly isn't a sequencer. If it could be one, read its code: descriptions are often vague or jokes. Always read the code of a module tagged Sequencer or Arpeggiator, however clear its description seems.
 
 - Included: step sequencers, trigger and drum sequencers, Euclidean and algorithmic pattern makers, Turing machines and shift registers that make their own series, arpeggiators, pattern recorders and loopers of CV or gates, and generators that step through values.
 - Also included: voices and effects whose own pattern has outputs that other modules can use. Check the outputs in the code, not the description.

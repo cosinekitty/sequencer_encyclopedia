@@ -22,7 +22,12 @@ label.c{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointe
 label.c input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--lamp);flex:none}
 label.c small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
 label.f{display:block;font-weight:700;margin:20px 0 6px}
-input[type=search],input[type=number],select{width:100%;height:44px;font:inherit;padding:0 12px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink)}
+input[type=search],input[type=text],input[type=number],select{width:100%;height:44px;font:inherit;padding:0 12px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink)}
+.find{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;margin-bottom:18px}.find label.f{margin-top:0}
+.combo{position:relative}#b{padding-right:40px;text-overflow:ellipsis;background:var(--bg) no-repeat right 14px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E")}.combo.on #b{background-image:none;border-color:var(--lamp)}
+#nob{position:absolute;right:1px;bottom:1px;width:40px;height:42px;min-height:0;padding:0;border:0;font-size:22px;line-height:1}
+#brands{position:absolute;z-index:2;left:0;right:0;top:100%;margin:4px 0 0;padding:4px 0;list-style:none;max-height:min(352px,50vh);overflow:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--soft);border-radius:4px;box-shadow:0 6px 20px #0004}
+#brands li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;cursor:pointer;line-height:1.35}#brands li span{color:var(--soft)}#brands li.at{background:var(--field);box-shadow:inset 3px 0 var(--lamp)}#brands li[aria-selected=true]{font-weight:700}#brands .no{color:var(--soft);cursor:default}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 button,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:4px;background:none;color:inherit;cursor:pointer}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
@@ -51,7 +56,7 @@ details ul:not(.tags){padding-left:20px;margin:12px 0}.src{font-size:14px;color:
 .empty{padding:32px 0;font-size:18px}
 footer{padding-block:4px 40px}footer p{margin:0}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}#more>summary{display:block}}
-@media(max-width:560px){article{grid-template-columns:minmax(0,1fr);gap:12px}article dl{grid-template-columns:minmax(0,1fr);gap:0}article dd{margin-bottom:8px}.pic p{margin-top:6px}}
+@media(max-width:560px){.find{grid-template-columns:minmax(0,1fr)}article{grid-template-columns:minmax(0,1fr);gap:12px}article dl{grid-template-columns:minmax(0,1fr);gap:0}article dd{margin-bottom:8px}.pic p{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -79,18 +84,18 @@ footer{padding-block:4px 40px}footer p{margin:0}
 <details class="sub" id="dv"><summary>Voltage control of…</summary><div id="volts"></div></details>
 <details class="sub" id="de"><summary>Extra outputs</summary><div id="extra"></div></details>
 <label class="f" for="w">Panel width in HP, at most</label><input type="number" id="w" name="w" min="1" max="999" inputmode="numeric" placeholder="Any">
-<label class="f" for="p">Plugin</label><select id="p" name="p"><option value="">All plugins</option></select>
 </form></details></div>
 <section aria-label="Results">
-<label class="f" for="t" style="margin-top:0">Search</label><input type="search" id="t" placeholder="Name, plugin, port or word, such as drum" style="margin-bottom:18px">
-<div class="bar"><output id="n" aria-live="polite"></output><label for="sort" id="sorter">Sort by <select id="sort"><option value="name">Name</option><option value="steps">Most steps</option><option value="channels">Most channels</option><option value="width">Narrowest panel</option><option value="usage">Usage</option><option value="created">Newest</option><option value="updated">Recently updated</option><option value="plugin">Plugin</option></select></label></div>
+<div class="find"><div><label class="f" for="t">Search</label><input type="search" id="t" placeholder="Name, plugin, port or word, such as drum"></div>
+<div class="combo" id="combo"><label class="f" for="b">Brand</label><input type="text" id="b" role="combobox" aria-expanded="false" aria-controls="brands" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="All brands"><button type="button" id="nob" aria-label="Show all brands" title="Show all brands" hidden>×</button><ul id="brands" role="listbox" aria-label="Brands" hidden></ul></div></div>
+<div class="bar"><output id="n" aria-live="polite"></output><label for="sort" id="sorter">Sort by <select id="sort"><option value="name">Name</option><option value="steps">Most steps</option><option value="channels">Most channels</option><option value="width">Narrowest panel</option><option value="usage">Usage</option><option value="created">Newest</option><option value="updated">Recently updated</option><option value="plugin">Brand</option></select></label></div>
 <div id="list"></div>
 </section>
 </main>
 <footer><p><a href="about.html">About this encyclopedia</a></p></footer>
 <script id="data" type="application/json">__DATA__</script>
 <script>{
-let pick='';
+let pick='',rows=[],at=-1;
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),
 esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
 fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/µ/g,'u').toLowerCase(),
@@ -125,7 +130,6 @@ label=p=>{const b=D.plugins[p].brand;return Object.values(D.plugins).filter(q=>q
 $('feats').innerHTML=F.map(([k,l,h])=>box('x',k,l,h)).join('');
 $('volts').innerHTML=V.map(v=>box('v',id(v),v,VH[v])).join('');
 $('extra').innerHTML=Object.keys(E).map(v=>box('e',id(v),E[v],EH[v])).join('');
-$('p').insertAdjacentHTML('beforeend',[...new Set(D.modules.map(m=>m.plugin))].sort((a,b)=>label(a).localeCompare(label(b))).map(p=>`<option value="${esc(p)}">${esc(label(p))}</option>`).join(''));
 const key=m=>m.plugin+'/'+m.slug,
 brand=m=>D.plugins[m.plugin].brand,
 note=(a,b)=>b?`${a}. ${b}`:a,
@@ -139,13 +143,25 @@ card=(m,un)=>`<article><div class="pic">${shot(m)}${m.steps?`<div class="lamps" 
 ${un.length?`<p class="q">Not known: ${un.join(', ').toLowerCase()}</p>`:''}
 <div class="end"><details><summary>All details</summary><dl>${[['CV output',note(Q[m.cv]||'Unknown',m.cv_note)],['Gates or triggers',note(yn(m.gates),m.gates_note)],['Voltage range',m.range],['Sequence length',m.length&&note(m.length,m.length_note)],['Channels',note(m.channels||'Unknown',m.channels_note)],['Polyphonic output',note(yn(m.poly),m.poly_note)],['Repetition',note(R[m.repeat]||'Unknown',m.repeat_note)],['Play order',m.directions.length?note(some(m,'directions'),m.directions_note):''],['Ratcheting',note(yn(m.ratchet),m.ratchet_note)],['Different step lengths',note(yn(m.step_length),m.step_length_note)],['Gate length',note(L[m.gate_length]||'Unknown',m.gate_length_note)],['Accents or velocity',note(yn(m.accent),m.accent_note)],['Probability',note(P[m.probability]||'Unknown',m.probability_note)],['Slide or smoothing',note(yn(m.slide),m.slide_note)],['Stored patterns',note(m.patterns===null?'Unknown':m.patterns,m.patterns_note)],['Song mode',note(yn(m.song),m.song_note)],['Own clock',note(yn(m.internal_clock),m.internal_clock_note)],['Can be driven by a phasor',note(yn(m.phasor_in),m.phasor_in_note)],['Outputs a phasor',note(yn(m.phasor_out),m.phasor_out_note)],['Voltage control of',m.voltage_control.length?note(some(m,'voltage_control'),m.voltage_control_note):(m.incomplete&&m.incomplete.includes('voltage_control')?'Unknown':note('Nothing in the filter list',m.voltage_control_note))],['Input ports',m.inputs&&(m.inputs.join(', ')||'None')],['Output ports',m.outputs&&(m.outputs.join(', ')||'None')],['Right-click menu',m.menu&&(m.menu.join('; ')||'No settings of its own')],['Panel width',note(m.width+' HP',m.width_note)],['Added to the Library',day(m.created)],['Plugin last updated',day(m.updated)]].filter(r=>r[1]).reduce((a,r)=>{r[1]=='Unknown'?a[a.length-1][1].push(r[0]):a.splice(-1,0,r);return a},[['Not known',[]]]).map(r=>r[1].pop?[r[0],r[1].join(', ')]:r).filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
 <ul>${m.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="src"><a href="https://library.vcvrack.com/${m.plugin}/${m.slug}">See it in the VCV Library</a>. ${m.manual?`<a href="${esc(m.manual)}">Read the manual</a>. `:''}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(`VCV Rack ${brand(m)} ${m.name}`)}">Search YouTube for videos</a>. ${sources(m)||'Its source code isn’t public, so the facts come from its documentation, Library page and panel.'}</p></details><button type="button" class="up" data-up title="Back to the top of the page">↑ Top</button></div></div></article>`,
+// The brand box: a list that gets shorter as you type. Spaces, accents and punctuation don't matter, and plugin names work too.
+squash=s=>fold(s).replace(/[^\p{L}\p{N}]/gu,''),
+brands=Object.values(D.modules.reduce((a,m)=>{const b=brand(m),e=a[b]||(a[b]={name:b,n:0,plugins:new Set});e.n++;e.plugins.add(m.plugin);return a},{})).sort((a,b)=>fold(a.name).localeCompare(fold(b.name)))
+.map(e=>({...e,keys:[e.name,...e.plugins].map(squash)})),
+wanted={b:'',p:''},
+matches=q=>{q=squash(q);return q?[...brands.filter(e=>e.keys[0].startsWith(q)),...brands.filter(e=>!e.keys[0].startsWith(q)&&e.keys.some(k=>k.includes(q)))]:brands},
+mark=i=>{at=i;[...$('brands').children].forEach((li,n)=>li.classList.toggle('at',n==i));const li=rows.length&&$('brands').children[i];li?$('b').setAttribute('aria-activedescendant',li.id):$('b').removeAttribute('aria-activedescendant');if(li){const u=$('brands');u.scrollTop=Math.min(li.offsetTop,Math.max(u.scrollTop,li.offsetTop+li.offsetHeight-u.clientHeight))}},
+show=q=>{const all=!squash(q);rows=(all?[{name:'',n:D.modules.length}]:[]).concat(matches(q));
+$('brands').innerHTML=rows.map((e,i)=>`<li role="option" id="brand-${i}" data-i="${i}" aria-selected="${e.name==wanted.b&&!wanted.p}">${esc(e.name||'All brands')}<span>${e.n}</span></li>`).join('')||'<li class="no">No brand matches</li>';
+$('brands').hidden=false;$('b').setAttribute('aria-expanded','true');mark(rows.length?all?Math.max(0,rows.findIndex(e=>e.name==wanted.b)):0:-1)},
+hide=()=>{$('brands').hidden=true;$('b').setAttribute('aria-expanded','false');$('b').removeAttribute('aria-activedescendant');$('b').value=wanted.p?label(wanted.p):wanted.b;$('nob').hidden=!$('b').value;$('combo').classList.toggle('on',!!$('b').value)},
+want=(b,p='')=>{wanted.b=b;wanted.p=p;hide()},
 val=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value),
-draw=surprise=>{const g=val('g'),o=val('o'),x=val('x'),v=val('v'),e=val('e'),z=+$('w').value,s=+$('s').value,c=+$('c').value,p=$('p').value,w=fold($('t').value).split(/\s+/).filter(Boolean),k=$('sort').value;let hit=[];
+draw=surprise=>{const g=val('g'),o=val('o'),x=val('x'),v=val('v'),e=val('e'),z=+$('w').value,s=+$('s').value,c=+$('c').value,{b,p}=wanted,w=fold($('t').value).split(/\s+/).filter(Boolean),k=$('sort').value;let hit=[];
 for(const m of D.modules){const un=[];
 if(g.length&&!g.some(v=>m.groups.includes(v)))continue;
 if(m.cv!==null&&(o.includes('q')&&!['always','optional'].includes(m.cv)||o.includes('u')&&!['never','optional'].includes(m.cv))||o.includes('g')&&m.gates===false)continue;
 if(m.cv===null&&(o.includes('q')||o.includes('u')))un.push('CV output');if(m.gates===null&&o.includes('g'))un.push('Gates');
-if(!(m.layouts||[[m.steps_unknown?1/0:m.steps,m.channels||1/0]]).some(l=>(!s||l[0]>=s)&&(!c||l[1]>=c))||p&&m.plugin!=p)continue;
+if(!(m.layouts||[[m.steps_unknown?1/0:m.steps,m.channels||1/0]]).some(l=>(!s||l[0]>=s)&&(!c||l[1]>=c))||b&&brand(m)!=b||p&&m.plugin!=p)continue;
 if(s&&m.steps_unknown)un.push('Steps');if(c&&!m.channels)un.push('Channels');
 const h=fold([m.name,m.slug,brand(m),m.plugin,m.summary,...m.notes,...m.directions,...m.voltage_control,...m.extra_outputs,...m.inputs||[],...m.outputs||[],...m.menu||[],m.phasor_in?'phasor input':'',m.phasor_out?'phasor output':'',...Object.keys(m).filter(k=>k.endsWith('_note')).map(k=>m[k])].join(' '));if(!w.every(q=>h.includes(q)))continue;
 if(F.some(([id,l,,t])=>{if(!x.includes(id))return false;const v=t(m);if(v===null)un.push(l);return v===false||v===undefined}))continue;
@@ -160,15 +176,27 @@ const sure=hit.filter(h=>!h[1].length).length,may=hit.length-sure;
 $('n').textContent=`${sure} of ${D.modules.length} modules`+(may?`, plus ${may} possible`:'');
 $('sorter').hidden=hit.length<2;
 $('list').innerHTML=hit.map(h=>card(...h)).join('')||'<p class="empty">No module matches all of these. Try removing a filter.</p>';
-const u=new URLSearchParams;for(const[n,a]of[['g',g],['o',o],['x',x],['v',v],['e',e]])if(a.length)u.set(n,a.join('.'));for(const i of['s','c','p','w','t'])if($(i).value)u.set(i,$(i).value);if(k!='name')u.set('sort',k);if(pick)u.set('pick',pick);
+const u=new URLSearchParams;for(const[n,a]of[['g',g],['o',o],['x',x],['v',v],['e',e]])if(a.length)u.set(n,a.join('.'));for(const i of['s','c','w','t'])if($(i).value)u.set(i,$(i).value);if(b)u.set('b',b);if(p)u.set('p',p);if(k!='name')u.set('sort',k);if(pick)u.set('pick',pick);
 try{history.replaceState(null,'','#'+u)}catch(e){}},
 // Notes that used to be at the bottom of this page. Old links to them move on to the new page.
 load=()=>{const at=location.hash.slice(1).replace(/^pop$/,'usage');if(['facts','included','usage','sharing','credits'].includes(at)){location.replace('about.html#'+at);return}
-const u=new URLSearchParams(location.hash.slice(1));for(const n of['g','o','x','v','e']){const v=(u.get(n)||'').split('.');document.querySelectorAll(`[name=${n}]`).forEach(e=>e.checked=v.includes(e.value))}for(const i of['s','c','p','w','t'])$(i).value=u.get(i)||'';if(u.get('v'))$('dv').open=true;if(u.get('e'))$('de').open=true;$('sort').value=(u.get('sort')||'name').replace('popularity','usage');if(!$('sort').value)$('sort').value='name';pick=u.get('pick')||'';if(!D.modules.some(m=>key(m)==pick))pick='';draw()},
+const u=new URLSearchParams(location.hash.slice(1));for(const n of['g','o','x','v','e']){const v=(u.get(n)||'').split('.');document.querySelectorAll(`[name=${n}]`).forEach(e=>e.checked=v.includes(e.value))}for(const i of['s','c','w','t'])$(i).value=u.get(i)||'';{const b=u.get('b'),p=u.get('p');want(brands.some(e=>e.name==b)?b:'',D.modules.some(m=>m.plugin==p)?p:'')}if(u.get('v'))$('dv').open=true;if(u.get('e'))$('de').open=true;$('sort').value=(u.get('sort')||'name').replace('popularity','usage');if(!$('sort').value)$('sort').value='name';pick=u.get('pick')||'';if(!D.modules.some(m=>key(m)==pick))pick='';draw()},
 change=()=>{pick='';draw()};
 $('f').addEventListener('input',change);$('t').addEventListener('input',change);$('sort').addEventListener('change',()=>draw());
+const choose=i=>{want(rows[i].name);change()};
+$('b').addEventListener('focus',()=>{$('b').select();show('')});
+$('b').addEventListener('click',()=>{if($('brands').hidden)show('')});
+$('b').addEventListener('input',()=>show($('b').value));
+$('b').addEventListener('blur',hide);
+$('b').addEventListener('keydown',e=>{const open=!$('brands').hidden,n=rows.length;
+if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(!open)show('');else if(n)mark((at+(e.key=='ArrowDown'?1:n-1))%n)}
+else if(e.key=='Enter'&&open){e.preventDefault();if(rows[at])choose(at)}
+else if(e.key=='Escape'&&open){e.preventDefault();hide()}});
+$('brands').addEventListener('mousedown',e=>e.preventDefault());
+$('brands').addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li){choose(+li.dataset.i);$('b').blur()}});
+$('nob').addEventListener('click',()=>{want('');change()});
 $('lucky').addEventListener('click',()=>{draw(true);if($('n').getBoundingClientRect().top>innerHeight/2)$('n').scrollIntoView()});
-$('f').addEventListener('submit',e=>e.preventDefault());$('f').addEventListener('reset',()=>{$('t').value='';setTimeout(change)});addEventListener('hashchange',load);
+$('f').addEventListener('submit',e=>e.preventDefault());$('f').addEventListener('reset',()=>{$('t').value='';want('');setTimeout(change)});addEventListener('hashchange',load);
 document.addEventListener('click',e=>{if(e.target.closest('[data-up]')){scrollTo(0,0);$('info').focus({preventScroll:true})}});
 if(innerWidth<=860)$('more').open=false;
 load()}

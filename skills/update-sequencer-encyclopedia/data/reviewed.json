@@ -1,6 +1,6 @@
 {
  "library_commit": "f0fe1e6c3be4d2e95ddfbb2d782f8fdb4e603b1f",
- "ask": ["ComingInSecond/Longhand", "ComingInSecond/Shorthand", "NotTooOld/Tape8"],
+ "ask": [],
  "plugins": {
   "21kHz": ["kHzD_Inf", "kHzPalmLoop", "kHzTachyonEntangler"],
   "24conditions": ["Adrift", "Ebb", "Emptiness10", "Emptiness4", "Loom", "Lucid", "Mist", "Moment", "Realities", "Wander"],
