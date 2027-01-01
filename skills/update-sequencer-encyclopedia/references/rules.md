@@ -41,6 +41,7 @@ First judge from the name, description and tags. Leave out anything that clearly
 
 - Included: step sequencers, trigger and drum sequencers, Euclidean and algorithmic pattern makers, Turing machines and shift registers that make their own series, arpeggiators, pattern recorders and loopers of CV or gates, and generators that step through values.
 - Also included: voices and effects whose own pattern has outputs that other modules can use. Check the outputs in the code, not the description.
+- Also included: clocks with a step pattern that the user sets and that has its own output, such as the roll steps of SynTHBloK CLOKWORX.
 - Left out: plain clocks, clock dividers and multipliers, burst generators, single random sources, sample and hold, LFOs, envelopes, switches, quantizers, logic, add-ons that only work with another module, and voices whose built-in sequencer has no output for other modules.
 - Also left out: modules that roll or strum a held chord once and never repeat it, such as RaskeldModular Folm. An arpeggiator keeps going through the notes.
 
