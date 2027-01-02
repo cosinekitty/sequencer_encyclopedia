@@ -80,6 +80,9 @@ const found = data.modules.filter(m =&gt;
 <div><dt><code>commit</code></dt><dd class="t">text or null</dd><dd>The exact commit we read. Null if we read none.</dd></div>
 <div><dt><code>paid</code></dt><dd class="t">true or false</dd><dd>Whether the plugin has a price in the VCV Library. Checked every day.</dd></div>
 <div><dt><code>open_source</code></dt><dd class="t">true or false</dd><dd>Whether the plugin has an open source license and its source code is public. This has nothing to do with the price. It can be true when <code>repo</code> is null: the code is public, but we haven’t read it.</dd></div>
+<div><dt><code>license</code></dt><dd class="t">text, or missing</dd><dd>The license of the plugin’s source code, as an <a href="https://spdx.org/licenses/">SPDX identifier</a> such as <code>GPL-3.0-or-later</code>. Missing if <code>open_source</code> is false. Graphics, names and logos can have other terms.</dd></div>
+<div><dt><code>license_url</code></dt><dd class="t">text, or missing</dd><dd>The license file in the plugin’s <code>repo</code>, at its <code>commit</code>. If there is no such file, the best other place that states the license.</dd></div>
+<div><dt><code>license_note</code></dt><dd class="t">text, or missing</dd><dd>Where the license is stated if there is no license file, or what else to know. If the license file and the plugin’s <code>plugin.json</code> name different licenses, <code>license</code> has the one in the file and this has the other.</dd></div>
 </dl>
 
 <h2>Each module: what it is</h2>

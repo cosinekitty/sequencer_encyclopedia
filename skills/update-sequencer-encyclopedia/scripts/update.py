@@ -245,6 +245,78 @@ def separated(entry, submodules):
     return {**entry, "submodule_files": other} if other else entry
 
 
+def license_id(text):
+    """A license as makers write it, in today's SPDX spelling: GPL-3.0+ becomes GPL-3.0-or-later."""
+    text = (text or "").strip()
+    return re.sub(r"^([AL]?GPL-\d\.\d)(\+?)$", lambda m: m[1] + ("-or-later" if m[2] else "-only"), text, flags=re.I)
+
+
+def licenses_in(text):
+    """The open source licenses a license file contains or names, without "only" or "or later"."""
+    text = re.sub(r"[\s*_>]+", " ", text)
+    # The full text of a GPL mentions its relatives, so its title decides.
+    if title := re.search(r"GNU (AFFERO |LESSER )?GENERAL PUBLIC LICENSE,? Version (\d)(?:\.(\d))?, \d+ \w+ \d{4}", text[:4000], re.I):
+        return {f"{(title[1] or '')[:1].upper()}GPL-{title[2]}.{title[3] or 0}"}
+    found = {f"{(m[1] or '')[:1].upper()}GPL-{m[2]}.{m[3] or 0}" for m in
+             re.finditer(r"GNU (AFFERO |LESSER )?GENERAL PUBLIC LICEN[CS]E\b.{0,250}?\bv(?:ersion )?\s?(\d)(?:\.(\d))?", text, re.I)}
+    for name, pattern in (("MIT", r"to deal in the Software without restriction|\bMIT Licen[cs]e"), ("CC0-1.0", r"CC0 1\.0"),
+                          ("BSD-3-Clause", r"Neither the names? of|BSD 3-Clause"), ("Apache-2.0", r"Apache License,? Version 2"),
+                          ("EUPL-1.2", r"European Union Public Licen[cs]e v\. ?1\.2"), ("WTFPL", r"DO WHAT THE F.CK YOU WANT")):
+        if re.search(pattern, text, re.I):
+            found.add(name)
+    return found
+
+
+def find_license(src, url, commit, manifest):
+    """The fields license, license_url and license_note of a plugin whose source is in src.
+
+    plugin.json names the license. The license file in the repository has to agree; if it doesn't, the file counts and the note says so."""
+    build, _ = site_tools()
+    try:
+        declared = json.loads((src / "plugin.json").read_text(encoding="utf-8", errors="replace")).get("license")
+    except (OSError, ValueError, AttributeError):
+        declared = None
+    declared = license_id(declared if isinstance(declared, str) else None) or license_id(manifest.get("license"))
+    short = re.sub(r"-(only|or-later)$", "", declared)
+    texts = {p.name: p.read_text(encoding="utf-8", errors="replace") for p in sorted(src.iterdir()) if p.is_file() and p.stat().st_size < 300_000}
+    found = {}
+    for name, text in texts.items():
+        # Files about fonts, graphics and included code say nothing about the plugin's own code.
+        if re.match(r"(un)?licen[cs]e|copying", name, re.I) and not re.search(r"dist|ext\b|other|font|ofl|graphic|third|segment|licenses", name, re.I):
+            if licenses := licenses_in(text):
+                found[name] = licenses
+
+    def result(name, license, note=None):
+        link = {"license": license, "license_url": build.source_link(url, commit, name)}
+        return {**link, "license_note": note} if note else link
+
+    # A short file in the maker's own words tells more than the full text of a license.
+    order = sorted(found, key=lambda n: (len(texts[n]) > 15000 and any(short in found[m] and len(texts[m]) <= 15000 for m in found), len(n), n))
+    for name in order:
+        if short in found[name]:
+            own = re.search(r"unless otherwise (specified|stated) in a file", texts[name], re.I)
+            return result(name, declared, "unless a file says otherwise" if own else None)
+    if order:
+        license = sorted(found[order[0]])[0]
+        if "GPL" in license:
+            heads = [p.read_text(encoding="utf-8", errors="replace")[:3000] for p in (src / "src").glob("*.cpp")]
+            later = sum("any later version" in h for h in heads) > len(heads) / 2
+            license += "-or-later" if later else "-only"
+        return result(order[0], license, f"but its plugin.json says {build.license_name(declared)}")
+    for name, text in sorted(texts.items(), key=lambda item: len(item[0])):
+        if re.match(r"readme", name, re.I) and re.search(rf"licen[cs]ed? .{{0,40}}{re.escape(build.license_name(declared))}|{re.escape(declared)}", text, re.I):
+            return result(name, declared, "stated in its readme")
+    if "plugin.json" in texts:
+        return result("plugin.json", declared, "stated in its plugin.json")
+    return stated_in_library(manifest)
+
+
+def stated_in_library(manifest):
+    """The license fields when only the Library's own record names the license."""
+    return {"license": license_id(manifest.get("license")), "license_note": "stated in the VCV Library",
+            "license_url": f"https://github.com/VCVRack/library/blob/v2/manifests/{manifest['slug']}.json"}
+
+
 def included(folder, files, submodules=()):
     """The files and everything they include, apart from the plugin-wide header that changes with every new module."""
     seen, queue = set(), list(files)
@@ -375,7 +447,7 @@ def collect(plugin, manifest, data, done, asked):
     old = data["plugins"].get(plugin)
     fresh = [m for m in manifest["modules"] if m["slug"] not in done or key(plugin, m["slug"]) in asked]
     plan = {"brand": manifest.get("brand") or manifest.get("name") or plugin, "library_version": manifest["version"],
-            "slugs": sorted(m["slug"] for m in manifest["modules"]), "checked_version": None, "repo": None, "commit": None, "submodules": {}}
+            "slugs": sorted(m["slug"] for m in manifest["modules"]), "checked_version": None, "repo": None, "commit": None, "submodules": {}, "license": {}}
     if fresh and not library_page(plugin)[2]:
         return None, []
     src = WORK / "src" / plugin
@@ -390,7 +462,7 @@ def collect(plugin, manifest, data, done, asked):
                 plan["checked_version"] = str(found) if found else None
             except ValueError:
                 pass
-        plan.update(checked_version=plan["checked_version"] or manifest["version"], repo=url, commit=commit)
+        plan.update(checked_version=plan["checked_version"] or manifest["version"], repo=url, commit=commit, license=find_license(src, url, commit, manifest))
         used = {f["folder"] for e in entries.values() for f in e.get("submodule_files", [])}
         plan["submodules"] = fetch_submodules(url, src, used)
     items = []
@@ -743,7 +815,7 @@ def apply(args):
             shutil.copytree(pictures / plugin, SITE / "screenshots" / plugin, dirs_exist_ok=True)
         if entries:
             data["plugins"][plugin] = {**{f: info[f] for f in ("brand", "library_version", "checked_version", "repo", "commit")},
-                                       "paid": old_info["paid"], "open_source": old_info["open_source"]}
+                                       "paid": old_info["paid"], "open_source": old_info["open_source"], **info["license"]}
         places = [n for n, m in enumerate(data["modules"]) if m["plugin"] == plugin]
         old = {m["slug"] for m in data["modules"] if m["plugin"] == plugin}
         data["modules"] = [entries[m["slug"]] if m["plugin"] == plugin else m for m in data["modules"]]
@@ -762,6 +834,11 @@ def apply(args):
     for plugin, info in data["plugins"].items():
         if plugin in library and plugin not in late:
             info["open_source"] = is_open(library[plugin], info["repo"], info["open_source"])
+            if not info["open_source"]:
+                for field in build.LICENSE:
+                    info.pop(field, None)
+            elif "license" not in info:
+                info.update(stated_in_library(library[plugin]))
     log["prices"] = update_prices(data)
     if not late:
         state["library_commit"] = plan["library_commit"]

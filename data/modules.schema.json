@@ -23,7 +23,10 @@
     "repo": {"type": ["string", "null"], "pattern": "^https?://[^\\s\"<>]+$"},
     "commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
     "paid": {"type": "boolean"},
-    "open_source": {"type": "boolean"}
+    "open_source": {"type": "boolean"},
+    "license": {"type": "string", "minLength": 1},
+    "license_url": {"type": "string", "pattern": "^https://[^\\s\"<>]+$"},
+    "license_note": {"type": "string", "minLength": 1}
    }
   },
   "module": {

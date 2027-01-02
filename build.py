@@ -4,6 +4,7 @@ import csv
 import datetime
 import json
 import re
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -16,9 +17,23 @@ COLUMNS = [
     "repeat", "directions", "range", "voltage_control", "extra_outputs", "inputs", "outputs", "menu", "width",
     "used_by", "used_of", "usage", "usage_basis", "notes", "manual",
     "created", "updated",  # new columns go last, so that the others keep their places
-    "paid", "open_source",
+    "paid", "open_source", "license", "license_url",
 ]
-OF_PLUGIN = ("paid", "open_source")  # columns with facts about the whole plugin
+OF_PLUGIN = ("paid", "open_source", "license", "license_url")  # columns with facts about the whole plugin
+LICENSE = ("license", "license_url", "license_note")  # fields that only open source plugins have
+
+
+def license_name(license):
+    """The usual short name of a license: GPLv3+ for GPL-3.0-or-later."""
+    if m := re.fullmatch(r"([AL]?GPL)-(\d)\.(\d)-(only|or-later)", license):
+        return f"{m[1]}v{m[2]}{'.' + m[3] if m[3] != '0' else ''}{'+' if m[4] == 'or-later' else ''}"
+    return {"CC0-1.0": "CC0", "BSD-2-Clause": "BSD 2-Clause", "BSD-3-Clause": "BSD 3-Clause", "Apache-2.0": "Apache 2.0", "EUPL-1.2": "EUPL 1.2"}.get(license, license)
+
+
+def source_link(repo, commit, file):
+    """The page that shows a file at one commit. Each host has its own form."""
+    middle = "-/blob" if "gitlab" in repo else "src/commit" if "codeberg" in repo else "src" if "bitbucket" in repo else "blob"
+    return f"{repo}/{middle}/{commit}/{urllib.parse.quote(file)}"
 
 
 def picture_size(path):
@@ -95,7 +110,10 @@ def check(data):
         datetime.datetime.strptime(data[field], TIME)
     for plugin, info in data["plugins"].items():
         # The published schema doesn't require these, because they were added after version 2 came out.
-        assert set(OF_PLUGIN) <= set(info), f"{plugin}: paid and open_source are needed"
+        assert {"paid", "open_source"} <= set(info), f"{plugin}: paid and open_source are needed"
+        assert ("license" in info) == info["open_source"], f"{plugin}: an open source plugin has a license, and no other"
+        assert info["open_source"] or not set(LICENSE) & set(info), f"{plugin}: license fields without a license"
+        assert "license" not in info or {"license_url", "license_note"} & set(info), f"{plugin}: where is the license stated?"
     for m in data["modules"]:
         check_module(m)
         key = (m["plugin"], m["slug"])
@@ -147,6 +165,9 @@ def main():
     check_docs()
     for m in data["modules"]:
         m["picture"] = picture_size(ROOT / "screenshots" / m["plugin"] / f"{m['slug']}.webp")
+    for info in data["plugins"].values():
+        if "license" in info:
+            info["license_name"] = license_name(info["license"])
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     page = (ROOT / "template.html").read_text(encoding="utf-8")
     page = page.replace("__COUNT__", str(len(data["modules"])))
@@ -158,7 +179,7 @@ def main():
     with open(ROOT / "sequencers.csv", "w", newline="", encoding="utf-8-sig") as f:
         out = csv.writer(f)
         out.writerow(COLUMNS)
-        out.writerows([cell((data["plugins"][m["plugin"]] if c in OF_PLUGIN else m)[c]) for c in COLUMNS] for m in data["modules"])
+        out.writerows([cell((data["plugins"][m["plugin"]] if c in OF_PLUGIN else m).get(c)) for c in COLUMNS] for m in data["modules"])
     print(f"Wrote index.html and sequencers.csv ({len(data['modules'])} modules)")
 
 
