@@ -23,4 +23,4 @@ What each field means, including `null` and the usage fields, is explained on [t
 
 ## License
 
-[MIT](LICENSE). This doesn't cover the pictures in `screenshots/`: they come from the VCV Library, and the panel designs belong to their makers. The modules have their own licenses.
+[MIT](LICENSE). This doesn't cover the pictures in `screenshots/`: they come from the VCV Library, and the panel designs belong to their makers. The modules have their own licenses. The title font in `fonts/` is under the [SIL Open Font License](fonts/OFL.txt).

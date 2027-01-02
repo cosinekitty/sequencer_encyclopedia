@@ -6,6 +6,7 @@
 <title>Sequencer Encyclopedia</title>
 <meta name="claude:search" content="A searchable encyclopedia of VCV Rack modules that generate sequences of voltages, gates or triggers. Filter by who controls the notes, output type, number of steps, channels, ratcheting, accents, voltage control, panel width and more. Blue-gray header, white list, each module drawn as a grid of step lamps.">
 <script>try{const t=localStorage.getItem('sequencer-theme');if(t=='dark'||t=='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="fonts/IMFellEnglish-Italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#161512,#f1efe8);--soft:light-dark(#5b584f,#b3afa3);--dull:light-dark(#77746b,#85817a);--line:light-dark(#d9d6cc,#3a3933);--field:light-dark(#f4f2ea,#22211e);--top:light-dark(#b7c5d3,#22303d);--lamp:light-dark(#e0261c,#ff5a4d);--link:light-dark(#0b4fb3,#8bb8ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -15,7 +16,8 @@ a{color:var(--link)}
 header,main,footer{padding-inline:max(4vw,16px)}
 header{background:var(--top);color:var(--ink);padding-block:28px 24px}
 header a{color:inherit}
-h1{font-size:min(clamp(32px,5vw,50px),(100vw - 32px)/12.7);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+@font-face{font-family:"IM Fell English";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/IMFellEnglish-Italic.woff2) format("woff2")}
+h1{font:italic 400 min(clamp(36px,6vw,62px),(100vw - 32px)/8.7)/1.05 "IM Fell English","Palatino Linotype",Palatino,Georgia,serif;margin:0 0 10px}
 header p{margin:0;max-width:68ch}header p+p{margin-top:8px}header .when{grid-template-columns:max-content max-content;gap:2px .7em;align-items:baseline;margin:14px 0 0;font-size:min(17px,(100vw - 32px)/23.5);font-weight:700;white-space:pre}.when dt{color:inherit}.when dd{margin:0;font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
 main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px;padding-block:26px;max-width:1360px}
 .clear{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px;max-width:290px}.clear button,.clear .btn{padding:0 9px;font-size:15px}form h2{font-size:16px;margin:20px 0 4px}form>div:first-of-type h2{margin-top:0}
