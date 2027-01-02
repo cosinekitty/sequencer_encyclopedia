@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sequencer Encyclopedia</title>
 <meta name="claude:search" content="A searchable encyclopedia of VCV Rack modules that generate sequences of voltages, gates or triggers. Filter by who controls the notes, output type, number of steps, channels, ratcheting, accents, voltage control, panel width and more. Blue-gray header, white list, each module drawn as a grid of step lamps.">
+<script>try{const t=localStorage.getItem('sequencer-theme');if(t=='dark'||t=='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#161512,#f1efe8);--soft:light-dark(#5b584f,#b3afa3);--line:light-dark(#d9d6cc,#3a3933);--field:light-dark(#f4f2ea,#22211e);--top:light-dark(#b7c5d3,#9db0c2);--lamp:light-dark(#e0261c,#ff5a4d);--link:light-dark(#0b4fb3,#8bb8ff)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#161512,#f1efe8);--soft:light-dark(#5b584f,#b3afa3);--dull:light-dark(#77746b,#85817a);--line:light-dark(#d9d6cc,#3a3933);--field:light-dark(#f4f2ea,#22211e);--top:light-dark(#b7c5d3,#9db0c2);--lamp:light-dark(#e0261c,#ff5a4d);--link:light-dark(#0b4fb3,#8bb8ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Avenir Next","Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;overflow-x:clip}
@@ -17,7 +18,7 @@ header a{color:inherit}
 h1{font-size:min(clamp(32px,5vw,50px),(100vw - 32px)/12.7);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
 header p{margin:0;max-width:68ch}header p+p{margin-top:8px}header .when{grid-template-columns:max-content max-content;gap:2px .7em;align-items:baseline;margin:14px 0 0;font-size:min(17px,(100vw - 32px)/23.5);font-weight:700;white-space:pre}.when dt{color:inherit}.when dd{margin:0;font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
 main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px;padding-block:26px;max-width:1360px}
-.clear{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;max-width:290px}.clear button,.clear .btn{padding:0 9px;font-size:15px;flex:1 0 auto}form h2{font-size:16px;margin:20px 0 4px}form>div:first-of-type h2{margin-top:0}
+.clear{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px;max-width:290px}.clear button,.clear .btn{padding:0 9px;font-size:15px}form h2{font-size:16px;margin:20px 0 4px}form>div:first-of-type h2{margin-top:0}
 label.c{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
 label.c input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--lamp);flex:none}
 label.c small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
@@ -27,7 +28,7 @@ input[type=search],input[type=text],input[type=number],select{width:100%;height:
 .combo{position:relative}#b{padding-right:40px;text-overflow:ellipsis;background:var(--bg) no-repeat right 14px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E")}.combo.on #b{background-image:none;border-color:var(--lamp)}
 #nob{position:absolute;right:1px;bottom:1px;width:40px;height:42px;min-height:0;padding:0;border:0;font-size:22px;line-height:1}
 #brands{position:absolute;z-index:2;left:0;right:0;top:100%;margin:4px 0 0;padding:4px 0;list-style:none;max-height:min(352px,50vh);overflow:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--soft);border-radius:4px;box-shadow:0 6px 20px #0004}
-#brands li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;cursor:pointer;line-height:1.35}#brands li span{color:var(--soft)}#brands li.at{background:var(--field);box-shadow:inset 3px 0 var(--lamp)}#brands li[aria-selected=true]{font-weight:700}#brands .no{color:var(--soft);cursor:default}
+#brands li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;cursor:pointer;line-height:1.35}#brands li span{color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}#brands li.none,#brands li.none span{color:var(--dull)}#brands li.at{background:var(--field);box-shadow:inset 3px 0 var(--lamp)}#brands li[aria-selected=true]{font-weight:700}#brands .no{color:var(--soft);cursor:default}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 button,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:4px;background:none;color:inherit;cursor:pointer}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
@@ -67,7 +68,7 @@ footer{padding-block:4px 40px}footer p{margin:0}
 <dl class="when"><dt title="When the VCV Library was last checked for new and updated modules. This happens once a day.">Scanned:</dt><dd><time datetime="2027-01-01T10:30:45Z">Fri  01 Jan 2027  10:30 UTC</time></dd><dt title="When this list last changed.">Changed:</dt><dd><time datetime="2027-01-02T00:52:22Z">Sat  02 Jan 2027  00:52 UTC</time></dd></dl>
 </header>
 <main>
-<div><p class="clear"><button type="reset" form="f">Reset filters</button><button type="button" id="lucky" title="Shows one module picked at random from those that match your filters.">Surprise me</button><a class="btn" id="info" href="about.html" title="Where the facts come from, how usage is estimated, and more.">Info</a></p>
+<div><p class="clear"><button type="reset" form="f">Reset filters</button><button type="button" id="lucky" title="Shows one module picked at random from those that match your filters.">Surprise me</button><a class="btn" id="info" href="about.html" title="Where the facts come from, how usage is estimated, and more.">Info</a><button type="button" id="theme">Dark mode</button></p>
 <details id="more" open><summary>Filters</summary>
 <form id="f">
 <div><h2>Who decides the notes?</h2>
@@ -157,25 +158,31 @@ brands=Object.values(D.modules.reduce((a,m)=>{const b=brand(m),e=a[b]||(a[b]={na
 wanted={b:'',p:''},
 matches=q=>{q=squash(q);return q?[...brands.filter(e=>e.keys[0].startsWith(q)),...brands.filter(e=>!e.keys[0].startsWith(q)&&e.keys.some(k=>k.includes(q)))]:brands},
 mark=i=>{at=i;[...$('brands').children].forEach((li,n)=>li.classList.toggle('at',n==i));const li=rows.length&&$('brands').children[i];li?$('b').setAttribute('aria-activedescendant',li.id):$('b').removeAttribute('aria-activedescendant');if(li){const u=$('brands');u.scrollTop=Math.min(li.offsetTop,Math.max(u.scrollTop,li.offsetTop+li.offsetHeight-u.clientHeight))}},
-show=q=>{const all=!squash(q);rows=(all?[{name:'',n:D.modules.length}]:[]).concat(matches(q));
-$('brands').innerHTML=rows.map((e,i)=>`<li role="option" id="brand-${i}" data-i="${i}" aria-selected="${e.name==wanted.b&&!wanted.p}">${esc(e.name||'All brands')}<span>${e.n}</span></li>`).join('')||'<li class="no">No brand matches</li>';
+// Each row counts the modules that fit every other filter, out of all the brand has. A brand with none can still be chosen.
+show=q=>{const all=!squash(q),fit={'':0};for(const[m]of found(filters())){fit['']++;fit[brand(m)]=(fit[brand(m)]||0)+1}
+rows=(all?[{name:'',n:D.modules.length}]:[]).concat(matches(q));
+$('brands').innerHTML=rows.map((e,i)=>`<li role="option"${fit[e.name]?'':' class="none"'} id="brand-${i}" data-i="${i}" aria-selected="${e.name==wanted.b&&!wanted.p}">${esc(e.name||'All brands')}<span>${fit[e.name]||0} / ${e.n}</span></li>`).join('')||'<li class="no">No brand matches</li>';
 $('brands').hidden=false;$('b').setAttribute('aria-expanded','true');mark(rows.length?all?Math.max(0,rows.findIndex(e=>e.name==wanted.b)):0:-1)},
 hide=()=>{$('brands').hidden=true;$('b').setAttribute('aria-expanded','false');$('b').removeAttribute('aria-activedescendant');$('b').value=wanted.p?label(wanted.p):wanted.b;$('nob').hidden=!$('b').value;$('combo').classList.toggle('on',!!$('b').value)},
 want=(b,p='')=>{wanted.b=b;wanted.p=p;hide()},
 val=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value),
-draw=surprise=>{const g=val('g'),o=val('o'),x=val('x'),v=val('v'),e=val('e'),pr=val('price'),sc=val('source'),z=+$('w').value,s=+$('s').value,c=+$('c').value,{b,p}=wanted,w=fold($('t').value).split(/\s+/).filter(Boolean),k=$('sort').value;let hit=[];
+filters=()=>({g:val('g'),o:val('o'),x:val('x'),v:val('v'),e:val('e'),pr:val('price'),sc:val('source')}),
+// The modules that fit every filter except Brand, each with the facts that are unknown.
+found=({g,o,x,v,e,pr,sc})=>{const z=+$('w').value,s=+$('s').value,c=+$('c').value,w=fold($('t').value).split(/\s+/).filter(Boolean),hit=[];
 for(const m of D.modules){const un=[];
 if(g.length&&!g.some(v=>m.groups.includes(v)))continue;
 const of=D.plugins[m.plugin];if(pr.length&&!pr.includes(of.paid?'paid':'free')||sc.length&&!of.open_source)continue;
 if(m.cv!==null&&(o.includes('q')&&!['always','optional'].includes(m.cv)||o.includes('u')&&!['never','optional'].includes(m.cv))||o.includes('g')&&m.gates===false)continue;
 if(m.cv===null&&(o.includes('q')||o.includes('u')))un.push('CV output');if(m.gates===null&&o.includes('g'))un.push('Gates');
-if(!(m.layouts||[[m.steps_unknown?1/0:m.steps,m.channels||1/0]]).some(l=>(!s||l[0]>=s)&&(!c||l[1]>=c))||b&&brand(m)!=b||p&&m.plugin!=p)continue;
+if(!(m.layouts||[[m.steps_unknown?1/0:m.steps,m.channels||1/0]]).some(l=>(!s||l[0]>=s)&&(!c||l[1]>=c)))continue;
 if(s&&m.steps_unknown)un.push('Steps');if(c&&!m.channels)un.push('Channels');
 const h=fold([m.name,m.slug,brand(m),m.plugin,m.summary,...m.notes,...m.directions,...m.voltage_control,...m.extra_outputs,...m.inputs||[],...m.outputs||[],...m.menu||[],m.phasor_in?'phasor input':'',m.phasor_out?'phasor output':'',...Object.keys(m).filter(k=>k.endsWith('_note')).map(k=>m[k])].join(' '));if(!w.every(q=>h.includes(q)))continue;
 if(F.some(([id,l,,t])=>{if(!x.includes(id))return false;const v=t(m);if(v===null)un.push(l);return v===false||v===undefined}))continue;
 if([[v,'voltage_control','Voltage control'],[e,'extra_outputs','Extra outputs']].some(([q,k,l])=>{const no=q.some(z=>!m[k].some(c=>id(c)==z));if(!no)return false;if(!m.incomplete.includes(k))return true;un.push(l);return false}))continue;
 if(z&&m.width>z)continue;
 hit.push([m,un])}
+return hit},
+draw=surprise=>{const f=filters(),{g,o,x,v,e,pr,sc}=f,{b,p}=wanted,k=$('sort').value;let hit=found(f).filter(([m])=>(!b||brand(m)==b)&&(!p||m.plugin==p));
 if(surprise){const sure=hit.filter(h=>!h[1].length),all=sure.length?sure:hit,other=all.filter(h=>key(h[0])!=pick),from=other.length?other:all;pick=from.length?key(from[Math.floor(Math.random()*from.length)][0]):''}
 if(pick)hit=hit.filter(h=>key(h[0])==pick);
 const by={name:()=>0,steps:(a,b)=>(b.steps||0)-(a.steps||0),channels:(a,b)=>(b.channels||0)-(a.channels||0),width:(a,b)=>a.width-b.width,usage:(a,b)=>b.usage_score-a.usage_score,created:(a,b)=>b.created.localeCompare(a.created),updated:(a,b)=>b.updated.localeCompare(a.updated),plugin:(a,b)=>brand(a).localeCompare(brand(b))}[k];
@@ -204,6 +211,12 @@ $('brands').addEventListener('mousedown',e=>e.preventDefault());
 $('brands').addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li){choose(+li.dataset.i);$('b').blur()}});
 $('nob').addEventListener('click',()=>{want('');change()});
 $('lucky').addEventListener('click',()=>{draw(true);if($('n').getBoundingClientRect().top>innerHeight/2)$('n').scrollIntoView()});
+// Dark or light: follows the system until the visitor chooses, then remembers the choice in this browser, for all three pages.
+const sys=matchMedia('(prefers-color-scheme:dark)'),root=document.documentElement,
+dark=()=>root.dataset.theme?root.dataset.theme=='dark':sys.matches,
+name=()=>{$('theme').textContent=dark()?'Light mode':'Dark mode'};
+$('theme').addEventListener('click',()=>{root.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('sequencer-theme',root.dataset.theme)}catch(e){}name()});
+sys.addEventListener('change',name);name();
 $('f').addEventListener('submit',e=>e.preventDefault());$('f').addEventListener('reset',()=>{$('t').value='';want('');setTimeout(change)});addEventListener('hashchange',load);
 document.addEventListener('click',e=>{if(e.target.closest('[data-up]')){scrollTo(0,0);$('info').focus({preventScroll:true})}});
 if(innerWidth<=860)$('more').open=false;

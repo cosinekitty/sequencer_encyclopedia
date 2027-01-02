@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Using the data – Sequencer Encyclopedia</title>
+<script>try{const t=localStorage.getItem('sequencer-theme');if(t=='dark'||t=='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#161512,#f1efe8);--soft:light-dark(#5b584f,#b3afa3);--line:light-dark(#d9d6cc,#3a3933);--field:light-dark(#f4f2ea,#22211e);--top:light-dark(#b7c5d3,#9db0c2);--link:light-dark(#0b4fb3,#8bb8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Avenir Next","Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;overflow-x:clip}
 a{color:var(--link)}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
