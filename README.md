@@ -6,7 +6,7 @@ A searchable list of VCV Rack modules that generate a series of voltages, gates 
 
 It covers modules in the VCV Library that run in Rack 2 and make their own series of voltages, gates or triggers. Left out are plain clocks, clock dividers, switches and quantizers, add-ons that only work with another module, and synth voices whose built-in sequencer has no output for other modules. It was requested in [this VCV Community thread](https://community.vcvrack.com/t/sequencers-an-ai-generated-list/26575), which is the best place for suggestions. For a mistake in an entry, you can also open an issue here.
 
-The entries were compiled with AI help, mostly from each module's source code, and may contain mistakes. When the code isn't public, the facts come from the manual, the VCV Library and the panel. The NYSTHI entries rely on [gabe.roth's NYSTHI documentation](https://gabriel-roth.github.io/nysthi-docs). This is not an official VCV project.
+The entries were compiled with AI help, mostly from each module's source code, and may contain mistakes. When the code isn't public, the facts come from the manual, the VCV Library and the panel. The NYSTHI entries rely on [Gabriel Roth's NYSTHI documentation](https://gabriel-roth.github.io/nysthi-docs). This is not an official VCV project.
 
 ## Files
 

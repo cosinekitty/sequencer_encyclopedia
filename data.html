@@ -63,7 +63,7 @@ const found = data.modules.filter(m =&gt;
 <ul>
 <li>The entries were compiled with AI help and may contain mistakes.</li>
 <li>In most fields, <code>null</code> means the sources didn’t settle it. Don’t read it as “no”. The exceptions are described below.</li>
-<li>The NYSTHI entries rely on <a href="https://gabriel-roth.github.io/nysthi-docs">gabe.roth’s NYSTHI documentation</a>. Please credit it too if you use them.</li>
+<li>The NYSTHI entries rely on <a href="https://gabriel-roth.github.io/nysthi-docs">Gabriel Roth’s NYSTHI documentation</a>. Please credit it too if you use them.</li>
 </ul>
 
 <h2>The whole file</h2>
@@ -156,7 +156,7 @@ const found = data.modules.filter(m =&gt;
 <div><dt><code>files</code></dt><dd class="t">list of text</dd><dd>The files we read in the plugin’s <code>repo</code>, at its <code>commit</code>. Empty if we read none.</dd></div>
 <div><dt><code>submodule_files</code></dt><dd class="t">list of objects, or missing</dd><dd>Files we read in other repositories that the plugin’s <code>repo</code> includes as git submodules. Some makers keep the code that makes a module work there. Each has:
 <ul><li><code>folder</code>: where the plugin’s <code>repo</code> includes the other repository</li><li><code>file</code>: the file’s path in the other repository</li><li><code>repo</code>: the other repository’s address</li><li><code>commit</code>: the exact commit we read there</li></ul></dd></div>
-<div><dt><code>docs</code></dt><dd class="t">text, or missing</dd><dd>For NYSTHI modules, the page we used in <a href="https://github.com/gabriel-roth/nysthi-docs/tree/HEAD/modules">gabe.roth’s documentation</a>, without <code>.md</code>.</dd></div>
+<div><dt><code>docs</code></dt><dd class="t">text, or missing</dd><dd>For NYSTHI modules, the page we used in <a href="https://github.com/gabriel-roth/nysthi-docs/tree/HEAD/modules">Gabriel Roth’s documentation</a>, without <code>.md</code>.</dd></div>
 <div><dt><code>manual</code></dt><dd class="t">text or null</dd><dd>Address of the manual.</dd></div>
 </dl>
 

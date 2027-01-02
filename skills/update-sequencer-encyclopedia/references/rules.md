@@ -75,7 +75,7 @@ A shared README or base class may describe a different module of the same plugin
 - `menu`: the few right-click settings worth knowing.
 - `incomplete`: names a list that may lack something you couldn't settle.
 - `manual`: the module's manual if there is one, otherwise the plugin's.
-- For NYSTHI modules, `papers/NYSTHI/nysthi-docs/modules` has gabe.roth's documentation. Name the page used in `docs`, without `.md`.
+- For NYSTHI modules, `papers/NYSTHI/nysthi-docs/modules` has Gabriel Roth's documentation. Name the page used in `docs`, without `.md`.
 
 ## Wording
 
