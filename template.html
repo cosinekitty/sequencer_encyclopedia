@@ -58,8 +58,8 @@ details ul:not(.tags){padding-left:20px;margin:12px 0}.src{font-size:14px;color:
 .end{position:relative}.up{position:absolute;right:0;top:4px;min-height:36px;padding:0 12px;font-size:14px;color:var(--link);border-color:var(--line)}.up:hover{border-color:currentColor}
 .empty{padding:32px 0;font-size:18px}
 footer{padding-block:4px 40px}footer p{margin:0}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}#more>summary{display:block}}
-@media(max-width:560px){.find{grid-template-columns:minmax(0,1fr)}article{grid-template-columns:minmax(0,1fr);gap:12px}article dl{grid-template-columns:minmax(0,1fr);gap:0}article dd{margin-bottom:8px}.pic p{margin-top:6px}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}#more>summary{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 16px;border-radius:4px;background:var(--link);color:var(--bg);font-size:18px;list-style:none}#more>summary::-webkit-details-marker{display:none}#more>summary::after{content:"";width:10px;height:10px;margin:-5px 3px 0 0;border:solid;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}#more[open]>summary::after{margin-top:6px;transform:rotate(225deg)}#on{margin-left:auto;font-size:16px}#more[open]>form{padding-top:14px}}
+@media(max-width:560px){.clear{max-width:none}.find{grid-template-columns:minmax(0,1fr)}article{grid-template-columns:minmax(0,1fr);gap:12px}article dl{grid-template-columns:minmax(0,1fr);gap:0}article dd{margin-bottom:8px}.pic p{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -71,7 +71,7 @@ footer{padding-block:4px 40px}footer p{margin:0}
 </header>
 <main>
 <div><p class="clear"><button type="reset" form="f">Reset filters</button><button type="button" id="lucky" title="Shows one module picked at random from those that match your filters.">Surprise me</button><a class="btn" id="info" href="about.html" title="Where the facts come from, how usage is estimated, and more.">About</a><button type="button" id="theme">Dark mode</button></p>
-<details id="more" open><summary>Filters</summary>
+<details id="more" open><summary><svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><path d="M1 2h18M4 8h12M7 14h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Filters <span id="on"></span></summary>
 <form id="f">
 <div><h2>Who decides the notes?</h2>
 <label class="c"><input type="checkbox" name="g" value="user" id="g1"><span>You do<small>You set each step yourself</small></span></label>
@@ -192,6 +192,8 @@ hit.sort((a,b)=>a[1].length-b[1].length||by(a[0],b[0])||fold(a[0].name).localeCo
 const sure=hit.filter(h=>!h[1].length).length,may=hit.length-sure;
 $('n').textContent=`${sure} / ${D.modules.length} modules`+(may?`, plus ${may} possible`:'');
 $('sorter').hidden=hit.length<2;
+// Shown on the Filters button of small screens, where the filters start out folded away.
+{const on=Object.values(f).flat().length+['s','c','w'].filter(i=>+$(i).value).length;$('on').textContent=on?on+' on':''}
 $('list').innerHTML=hit.map(h=>card(...h)).join('')||'<p class="empty">No module matches all of these. Try removing a filter.</p>';
 const u=new URLSearchParams;for(const[n,a]of[['g',g],['o',o],['x',x],['v',v],['e',e],['price',pr],['source',sc]])if(a.length)u.set(n,a.join('.'));for(const i of['s','c','w','t'])if($(i).value)u.set(i,$(i).value);if(b)u.set('b',b);if(p)u.set('p',p);if(k!='name')u.set('sort',k);if(pick)u.set('pick',pick);
 try{history.replaceState(null,'','#'+u)}catch(e){}},
