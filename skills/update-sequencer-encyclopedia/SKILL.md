@@ -41,4 +41,5 @@ Then tell the user which modules were added or changed, and anything listed as A
 - `data/reviewed.json` in this folder lists every module already looked at, so only new ones are read. `ask` lists those waiting for the user's decision.
 - `data/usage-model.json` holds the fixed numbers behind the usage score. The method is explained in `about.html`.
 - The script sets `paid` and `open_source` for each plugin. `paid` comes from the Library’s Premium list and is checked on every run, even when the Library’s own data hasn’t changed. `open_source` needs an open source license and source code that can be reached.
+- Some plugins keep their real module code in other repositories, included as git submodules. The updater fetches those too, at the commits the plugin uses, notices changes in them, and stores the files read there as `submodule_files`. Submodules inside submodules are not fetched.
 - Rules for reading modules: [references/rules.md](references/rules.md).

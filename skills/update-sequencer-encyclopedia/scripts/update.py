@@ -25,6 +25,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -44,7 +45,7 @@ MAX_NEW, MAX_CHANGED = 30, 80   # more than this in one update waits for a perso
 SOURCE = (".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".inc", ".ipp", ".rs", ".zig", ".lua", ".js")
 NO_SOURCE = re.compile(r"not found|could not read Username|403|401|410|not our ref|couldn't find remote ref", re.I)
 OPEN_LICENSE = re.compile(r"([AL]?GPL|MIT|0?BSD|BSL-1\.0|Apache|MPL|EUPL|ISC|CC0|WTFPL|Zlib|Unlicense|BlueOak)\b", re.I)
-SET_BY_SCRIPT = {"plugin", "slug", "width", "used_by", "used_of", "usage", "usage_score", "usage_basis", "created", "updated"}
+SET_BY_SCRIPT = {"plugin", "slug", "width", "used_by", "used_of", "usage", "usage_score", "usage_basis", "created", "updated", "submodule_files"}
 WORDING = {
     r"\bjacks?\b": 'say "port"', r"\bCPU\b": "no CPU figures", r"\bfringe\b|\bobscure\b|\blittle[- ](used|known)\b|\b(un)?popular": "don't describe how known or used a module is",
     r"<[a-z/!]": "no HTML", r"https?://": "no addresses in text",
@@ -172,10 +173,83 @@ def fetch_source(url, commit, folder):
     return git(folder, "rev-parse", "HEAD").stdout.strip()
 
 
-def included(folder, files):
+def submodule_pins(folder, commit):
+    """The commits of the other repositories that a commit includes, by folder."""
+    pins = {}
+    for line in git(folder, "ls-tree", "-r", "-z", commit).stdout.split("\0"):
+        info, _, path = line.partition("\t")
+        if info.startswith("160000 ") and not {"", ".", "..", ".git"} & set(path.lower().split("/")):
+            pins[path] = info.split()[2]
+    return pins
+
+
+def fetch_submodules(url, src, used):
+    """Check out the repositories a plugin includes. Returns {folder: {"repo", "commit"}}. Those in "used" are needed."""
+    sections, out = {}, {}
+    listing = git_untrusted(src, "config", "-f", ".gitmodules", "--get-regexp", r"\.(path|url)$", check=False).stdout
+    for line in listing.splitlines():
+        name, _, value = line.partition(" ")
+        section, field = name.rsplit(".", 1)
+        sections.setdefault(section, {})[field] = value
+    addresses = {s["path"]: s["url"] for s in sections.values() if "path" in s and "url" in s}
+    for folder, pin in submodule_pins(src, "HEAD").items():
+        address = re.sub(r"^(?:ssh://)?git@([\w.-]+)[:/]", r"https://\1/", addresses.get(folder, ""))
+        if address.startswith(("./", "../")):
+            address = urllib.parse.urljoin(url + "/", address)
+        address = repo_url(address)
+        if address and fetch_source(address, pin, src / folder):
+            out[folder] = {"repo": address, "commit": pin}
+            for path in (src / folder).rglob("*"):   # some hold hundreds of megabytes of pictures and programs
+                if ".git" not in path.relative_to(src / folder).parts and path.is_file() and path.suffix.lower() not in (*SOURCE, ".md", ".txt"):
+                    path.unlink()
+    if missing := set(used) & set(submodule_pins(src, "HEAD")) - set(out):
+        raise Stop(f"the code it includes in {', '.join(sorted(missing))} can't be reached")
+    return out
+
+
+def submodule_changes(src, submodules, old_commit):
+    """Names of the files that changed in the included repositories since an older commit of the plugin, and their differences."""
+    before, changed, texts = submodule_pins(src, old_commit), set(), []
+    for folder, now in submodules.items():
+        old, here = before.get(folder), src / folder
+        if old == now["commit"]:
+            continue
+        if not old or git_untrusted(here, "fetch", "-q", "--depth", "1", "origin", old, check=False).returncode:
+            changed |= {str(p.relative_to(src)) for p in here.rglob("*") if p.is_file()}   # can't compare, so read it all again
+            continue
+        compare = ("diff", "--no-ext-diff", "--no-textconv")
+        names = git(here, *compare, "--no-renames", "--name-only", "-z", old, now["commit"]).stdout
+        changed |= {f"{folder}/{n}" for n in names.split("\0") if n}
+        texts.append(git(here, *compare, "-w", f"--src-prefix=a/{folder}/", f"--dst-prefix=b/{folder}/", old, now["commit"], "--",
+                         *(f"*{s}" for s in SOURCE), "*.md", check=False).stdout)
+    return changed, "".join(texts)
+
+
+def joined(entry):
+    """An entry with all its files in one list, as paths in the plugin's folder."""
+    entry = dict(entry)
+    entry["files"] = entry["files"] + [f"{f['folder']}/{f['file']}" for f in entry.pop("submodule_files", [])]
+    return entry
+
+
+def separated(entry, submodules):
+    """The reverse: files from other repositories go to submodule_files, with their address and commit."""
+    own, other = [], []
+    for name in entry["files"]:
+        folder = next((f for f in submodules if name.startswith(f + "/")), None)
+        if folder:
+            other.append({"folder": folder, "file": name[len(folder) + 1:], **submodules[folder]})
+        else:
+            own.append(name)
+    entry = {**entry, "files": own}
+    return {**entry, "submodule_files": other} if other else entry
+
+
+def included(folder, files, submodules=()):
     """The files and everything they include, apart from the plugin-wide header that changes with every new module."""
     seen, queue = set(), list(files)
     base = folder.resolve()
+    more = [start for s in submodules for start in (base / s, (base / s).parent)]
     while queue:
         name = queue.pop()
         if name in seen:
@@ -184,8 +258,9 @@ def included(folder, files):
         path = (base / name).resolve()
         if base not in path.parents or not path.is_file():
             continue
+        above = [p for p in path.parents if base in p.parents] if any(name.startswith(s + "/") for s in submodules) else []
         for inc in re.findall(r'^\s*#\s*include\s*"([^"]+)"', path.read_text(encoding="utf-8", errors="replace"), re.M):
-            for start in (path.parent, base / "src", base):
+            for start in (path.parent, base / "src", base, *more, *above):
                 target = (start / inc).resolve()
                 if base in target.parents and target.is_file():
                     if not re.fullmatch(r"plugin\.h(pp)?", target.name, re.I):
@@ -300,7 +375,7 @@ def collect(plugin, manifest, data, done, asked):
     old = data["plugins"].get(plugin)
     fresh = [m for m in manifest["modules"] if m["slug"] not in done or key(plugin, m["slug"]) in asked]
     plan = {"brand": manifest.get("brand") or manifest.get("name") or plugin, "library_version": manifest["version"],
-            "slugs": sorted(m["slug"] for m in manifest["modules"]), "checked_version": None, "repo": None, "commit": None}
+            "slugs": sorted(m["slug"] for m in manifest["modules"]), "checked_version": None, "repo": None, "commit": None, "submodules": {}}
     if fresh and not library_page(plugin)[2]:
         return None, []
     src = WORK / "src" / plugin
@@ -316,6 +391,8 @@ def collect(plugin, manifest, data, done, asked):
             except ValueError:
                 pass
         plan.update(checked_version=plan["checked_version"] or manifest["version"], repo=url, commit=commit)
+        used = {f["folder"] for e in entries.values() for f in e.get("submodule_files", [])}
+        plan["submodules"] = fetch_submodules(url, src, used)
     items = []
     listed = {m["slug"]: m for m in manifest["modules"]}
     changed_files = None
@@ -327,15 +404,18 @@ def collect(plugin, manifest, data, done, asked):
             names = git(src, "diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--name-only", "-z", old["commit"], commit).stdout
             changed_files = {n for n in names.split("\0") if n}
             text = git(src, "diff", "--no-ext-diff", "--no-textconv", "-w", old["commit"], commit, "--", *(f"*{s}" for s in SOURCE), "*.md", check=False).stdout
-            (src / "CHANGES.diff").write_text(text, encoding="utf-8")
+            more_files, more_text = submodule_changes(src, plan["submodules"], old["commit"])
+            changed_files |= more_files
+            (src / "CHANGES.diff").write_text(text + more_text, encoding="utf-8")
     for slug, entry in entries.items():
         if slug not in listed:
             continue
         if old and old["library_version"] == manifest["version"] and old["commit"] == commit:
             continue
+        entry = joined(entry)
         touched = None
         if changed_files is not None and entry["files"]:
-            touched = sorted(included(src, entry["files"]) & changed_files)
+            touched = sorted(included(src, entry["files"], plan["submodules"]) & changed_files)
             touched += [f for f in entry["files"] if not (src / f).is_file() and f not in touched]
             if not touched:
                 continue
@@ -454,6 +534,7 @@ def make_job(folder, keys, plan, data):
         plugin = item["plugin"]
         items.append({**{f: v for f, v in item.items() if f != "plugin"},
                       "source": f"src/{plugin}" if (folder / "src" / plugin).exists() else None,
+                      "submodules": sorted(plan["plugins"][plugin]["submodules"]),
                       "papers": f"papers/{plugin}" if (folder / "papers" / plugin).exists() else None,
                       "diff": f"src/{plugin}/CHANGES.diff" if (folder / "src" / plugin / "CHANGES.diff").exists() else None})
     (folder / "work.json").write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -487,12 +568,16 @@ def merged(item, result, plan, data):
     """The full entry a result would give, or None if the module gets no entry. Raises AssertionError on mistakes."""
     build, _ = site_tools()
     kind = result.get("result")
+    plugin, slug = item["key"].split("/")
+    source = JOBS_OF[item["key"]] / "src" / plugin
+    if kind == "same" and item["kind"] == "recheck":
+        for name in item["entry"]["files"]:
+            assert (source / name).is_file(), f"files: {name} no longer exists, so give the new list"
     if kind in ("same", "left_out", "ask"):
         assert kind != "same" or item["kind"] == "recheck", '"same" is only for rechecks'
         assert kind == "same" or result.get("reason"), "give a reason"
         assert item["kind"] == "new" or kind != "left_out", 'use "ask" if an existing entry may not belong'
         return None
-    plugin, slug = item["key"].split("/")
     if item["kind"] == "new":
         assert kind == "new" and isinstance(result.get("entry"), dict), 'expected "result": "new" with an "entry"'
         given = result["entry"]
@@ -509,7 +594,6 @@ def merged(item, result, plan, data):
             assert field.endswith("_note") or field in ("layouts", "steps_unknown", "docs"), f"{field} can't be removed"
             entry.pop(field, None)
     build.check_module(entry)
-    source = JOBS_OF[item["key"]] / "src" / plugin
     for name in entry["files"]:
         assert ".." not in name and (source / name).is_file(), f"files: {name} isn't in the source"
     for field, value in given.items():
@@ -519,6 +603,8 @@ def merged(item, result, plan, data):
             for pattern, why in WORDING.items():
                 assert not re.search(pattern, text, re.I), f"{field}: {why}: {text!r}"
     assert not item["kind"] == "new" or source.exists() == bool(entry["files"]), "files: list what you read, or nothing without source"
+    entry = separated(entry, plan["plugins"][plugin]["submodules"])
+    build.check_module(entry)
     return entry
 
 
@@ -647,6 +733,8 @@ def apply(args):
                     entry.update(dates)
                     born = cache[plugin]["modules"][slug]["creationTimestamp"]
                     entry.update(usage(entry, born, page))
+                # Entries that needed no reading also move to the commits of the new version.
+                entry = entries[slug] = separated(joined(entry), info["submodules"])
                 build.check_module(entry)
         except (Stop, OSError, KeyError, AssertionError) as problem:
             late[plugin] = f"picture, page or check failed: {problem}"

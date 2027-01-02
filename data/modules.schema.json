@@ -68,6 +68,7 @@
     "created": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
     "updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
     "files": {"type": "array", "items": {"type": "string", "pattern": "^[^\"'<>&?#%\\\\]+$"}},
+    "submodule_files": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/submodule_file"}},
     "docs": {"type": "string", "pattern": "^[\\w./ -]+$"},
     "manual": {"type": ["string", "null"], "pattern": "^https?://[^\\s\"<>]+$"},
     "used_by": {"type": "integer", "minimum": 0},
@@ -77,6 +78,16 @@
     "usage_basis": {"enum": ["use", "plugin", "new", "none"]}
    },
    "patternProperties": {"_note$": {"type": "string", "minLength": 1}}
+  },
+  "submodule_file": {
+   "type": "object",
+   "required": ["folder", "file", "repo", "commit"],
+   "properties": {
+    "folder": {"type": "string", "pattern": "^[^\"'<>&?#%\\\\]+$"},
+    "file": {"type": "string", "pattern": "^[^\"'<>&?#%\\\\]+$"},
+    "repo": {"type": "string", "pattern": "^https?://[^\\s\"<>]+$"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+   }
   }
  }
 }

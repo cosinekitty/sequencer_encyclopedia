@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "scanned_at": "2027-01-01T10:30:45Z",
- "changed_at": "2027-01-01T22:36:54Z",
+ "changed_at": "2027-01-02T00:08:06Z",
  "plugins": {
   "Fundamental": {"brand": "VCV", "library_version": "2.6.4", "checked_version": "2.6.5.rc1", "repo": "https://github.com/VCVRack/Fundamental", "commit": "ce3326407eb49ba188509b07912d58772b22e284", "paid": false, "open_source": true},
   "CountModula": {"brand": "Count Modula", "library_version": "2.6.0", "checked_version": "2.6.0", "repo": "https://github.com/countmodula/VCVRackPlugins", "commit": "ad11452bf06e43d9aec2e3e3f598f468676172e7", "paid": false, "open_source": true},
@@ -4902,6 +4902,7 @@
    "created": "2024-09-16",
    "updated": "2026-10-02",
    "files": ["src/models/Prob8.cc"],
+   "submodule_files": [{"folder": "lib/CoreModules", "file": "4ms/core/Prob8Core.cc", "repo": "https://github.com/4ms/metamodule-core-modules", "commit": "ff69412e43aade1fe346d728f2885492695555b3"}, {"folder": "lib/CoreModules", "file": "4ms/core/processors/tools/clockPhase.h", "repo": "https://github.com/4ms/metamodule-core-modules", "commit": "ff69412e43aade1fe346d728f2885492695555b3"}],
    "manual": "https://github.com/4ms/metamodule-core-modules/blob/main/doc/4ms-coremodules-manual.md",
    "used_by": 0,
    "used_of": 128,
@@ -4945,6 +4946,7 @@
    "created": "2024-09-16",
    "updated": "2026-10-02",
    "files": ["src/models/Seq8.cc"],
+   "submodule_files": [{"folder": "lib/CoreModules", "file": "4ms/core/Seq8Core.cc", "repo": "https://github.com/4ms/metamodule-core-modules", "commit": "ff69412e43aade1fe346d728f2885492695555b3"}, {"folder": "lib/CoreModules", "file": "4ms/core/processors/stepsequencer.h", "repo": "https://github.com/4ms/metamodule-core-modules", "commit": "ff69412e43aade1fe346d728f2885492695555b3"}],
    "manual": "https://github.com/4ms/metamodule-core-modules/blob/main/doc/4ms-coremodules-manual.md",
    "used_by": 0,
    "used_of": 128,

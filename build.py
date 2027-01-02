@@ -102,7 +102,7 @@ def check(data):
         assert key not in seen, f"{key}: duplicate"
         seen.add(key)
         assert m["plugin"] in data["plugins"], f"{key}: unknown plugin"
-        assert not m["files"] or data["plugins"][m["plugin"]]["commit"], f"{key}: no commit"
+        assert not (m["files"] or "submodule_files" in m) or data["plugins"][m["plugin"]]["commit"], f"{key}: no commit"
 
 
 def check_docs():

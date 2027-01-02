@@ -31,7 +31,8 @@ Write `results.json` in this folder, with one result for each `key` in `work.jso
 - `ask` means a person must decide. Use it when it is truly unclear whether a module belongs, not when a fact is unknown.
 - In `entry`, give every field the schema requires except `plugin`, `slug`, `width`, `created`, `updated` and the five usage fields, which are filled in later. `name` can be left out if the one in `work.json` is right.
 - In `set`, give the complete new value of each field that changes, including whole lists.
-- `files` lists the source files you read for the entry, as paths inside `src/<plugin>`. Without source it is `[]`.
+- `files` lists the source files you read for the entry, as paths inside `src/<plugin>`. Without source it is `[]`. Include files in the folders that `submodules` names in `work.json`: they come from other repositories, and the script records which one. Never write `submodule_files` yourself.
+- If a listed file no longer exists, `same` is not possible. Give the new list in `set`.
 
 Write the file early and keep adding to it, so that finished work isn't lost.
 
@@ -50,7 +51,7 @@ First judge from the name, description and tags. Leave out anything that clearly
 Find the module's class through its slug (`createModel<…>("Slug")`). Read all of these before deciding on any field:
 
 1. The parameters, inputs and outputs (`configParam`, `configInput`, `configOutput`).
-2. The processing code, including base classes and included headers.
+2. The processing code, including base classes and included headers. If the plugin’s own file only connects the module to Rack, the processing code is usually in one of the `submodules` folders. Read it there and list it in `files`.
 3. The right-click menus: `appendContextMenu`, menus on single knobs and ports, separate widget files and base classes. Many settings exist only there. A gate length slider in a menu counts just like a knob.
 
 A shared README or base class may describe a different module of the same plugin. Make sure each fact is true of this one.
