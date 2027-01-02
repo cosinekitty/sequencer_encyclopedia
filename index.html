@@ -7,13 +7,13 @@
 <meta name="claude:search" content="A searchable encyclopedia of VCV Rack modules that generate sequences of voltages, gates or triggers. Filter by who controls the notes, output type, number of steps, channels, ratcheting, accents, voltage control, panel width and more. Blue-gray header, white list, each module drawn as a grid of step lamps.">
 <script>try{const t=localStorage.getItem('sequencer-theme');if(t=='dark'||t=='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#161512,#f1efe8);--soft:light-dark(#5b584f,#b3afa3);--dull:light-dark(#77746b,#85817a);--line:light-dark(#d9d6cc,#3a3933);--field:light-dark(#f4f2ea,#22211e);--top:light-dark(#b7c5d3,#9db0c2);--lamp:light-dark(#e0261c,#ff5a4d);--link:light-dark(#0b4fb3,#8bb8ff)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#161512,#f1efe8);--soft:light-dark(#5b584f,#b3afa3);--dull:light-dark(#77746b,#85817a);--line:light-dark(#d9d6cc,#3a3933);--field:light-dark(#f4f2ea,#22211e);--top:light-dark(#b7c5d3,#22303d);--lamp:light-dark(#e0261c,#ff5a4d);--link:light-dark(#0b4fb3,#8bb8ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Avenir Next","Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;overflow-x:clip}
 a{color:var(--link)}
 header,main,footer{padding-inline:max(4vw,16px)}
-header{background:var(--top);color:#161512;padding-block:28px 24px}
+header{background:var(--top);color:var(--ink);padding-block:28px 24px}
 header a{color:inherit}
 h1{font-size:min(clamp(32px,5vw,50px),(100vw - 32px)/12.7);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
 header p{margin:0;max-width:68ch}header p+p{margin-top:8px}header .when{grid-template-columns:max-content max-content;gap:2px .7em;align-items:baseline;margin:14px 0 0;font-size:min(17px,(100vw - 32px)/23.5);font-weight:700;white-space:pre}.when dt{color:inherit}.when dd{margin:0;font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
@@ -188,7 +188,7 @@ if(pick)hit=hit.filter(h=>key(h[0])==pick);
 const by={name:()=>0,steps:(a,b)=>(b.steps||0)-(a.steps||0),channels:(a,b)=>(b.channels||0)-(a.channels||0),width:(a,b)=>a.width-b.width,usage:(a,b)=>b.usage_score-a.usage_score,created:(a,b)=>b.created.localeCompare(a.created),updated:(a,b)=>b.updated.localeCompare(a.updated),plugin:(a,b)=>brand(a).localeCompare(brand(b))}[k];
 hit.sort((a,b)=>a[1].length-b[1].length||by(a[0],b[0])||fold(a[0].name).localeCompare(fold(b[0].name)));
 const sure=hit.filter(h=>!h[1].length).length,may=hit.length-sure;
-$('n').textContent=`${sure} of ${D.modules.length} modules`+(may?`, plus ${may} possible`:'');
+$('n').textContent=`${sure} / ${D.modules.length} modules`+(may?`, plus ${may} possible`:'');
 $('sorter').hidden=hit.length<2;
 $('list').innerHTML=hit.map(h=>card(...h)).join('')||'<p class="empty">No module matches all of these. Try removing a filter.</p>';
 const u=new URLSearchParams;for(const[n,a]of[['g',g],['o',o],['x',x],['v',v],['e',e],['price',pr],['source',sc]])if(a.length)u.set(n,a.join('.'));for(const i of['s','c','w','t'])if($(i).value)u.set(i,$(i).value);if(b)u.set('b',b);if(p)u.set('p',p);if(k!='name')u.set('sort',k);if(pick)u.set('pick',pick);
